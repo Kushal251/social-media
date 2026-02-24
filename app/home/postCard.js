@@ -1,0 +1,279 @@
+"use client"
+
+import { motion } from "motion/react"
+import { Heart, MessageSquare, Flag, MoreHorizontal, ThumbsUp, ThumbsDown } from "lucide-react"
+import { GlassCard } from "@/components/landingPage/GlassCard"
+import { ReputationBadge } from "./ReputationBadge"
+import { useState, useEffect, useRef, use } from "react"
+import { formatPostTime } from "@/src/utils/formatPostTime"
+import { useRouter } from "next/navigation"
+import { useSession } from "next-auth/react"
+import { useModal } from "@/context/ModalContext"
+import axios from "axios"
+import PostModal from "@/components/modals/postModel"
+export const PostCard = ({ post, handleReaction, setPosts }) => {
+  const [expanded, setExpanded] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const { data: session } = useSession()
+  const menuRef = useRef(null)
+  const [limit, setLimit] = useState(130)
+  const router = useRouter()
+  const isOwner = session?.user?.id === post?.user?.id
+  const [isLoggedIn, setIsLoggedIn] = useState(false)
+  // const isLoggedIn = !!session?.user
+  const { openLogin, openConfirm } = useModal()
+  const [openEdit, setOpenEdit] = useState(false)
+  useEffect(() => {
+    setIsLoggedIn(!!session?.user)
+  }, [session]);
+
+
+
+  useEffect(() => {
+    const updateLimit = () => {
+      if (window.innerWidth > 670) {
+        setLimit(200)
+      } else {
+        setLimit(130)
+      }
+    }
+
+    updateLimit() // run once
+    window.addEventListener("resize", updateLimit)
+
+    return () => window.removeEventListener("resize", updateLimit)
+  }, [])
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setMenuOpen(false)
+      }
+    }
+
+    const handleEsc = (event) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false)
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside)
+    document.addEventListener("keydown", handleEsc)
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside)
+      document.removeEventListener("keydown", handleEsc)
+    }
+  }, [])
+  const handleDelete = async (id) => {
+    try {
+      const res = await axios.delete(`/api/post/${id}/delete`, {
+        withCredentials: true
+      })
+
+
+      if (res.status === 200) {
+        setPosts(prev => prev.filter(p => p.id !== id))
+        // alert("Post deleted successfully")
+      } else {
+        alert("Failed to delete post")
+      }
+    } catch (error) {
+      alert("An error occurred while deleting the post")
+    }
+  }
+
+  const isLong = post.content.length > limit
+
+  const displayText = expanded
+    ? post.content
+    : post.content.slice(0, limit)
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+      className="mb-5"
+
+    >
+      <GlassCard
+        className=" p-3 sm:p-6 border   border-white/5 hover:border-purple-500/20 transition-all duration-300 overflow-hidden"
+        hoverEffect={false}
+      >
+        <div className="flex flex-col gap-2">
+          {/* Header */}
+          <div className="flex items-start justify-between gaap-2">
+            <div className="flex flex-col gap-2">
+
+              {/* Name + Anonymous */}
+
+              <div className="flex items-center gap-2">
+                {/* Avatar */}
+                <button disabled={post?.userHide} onClick={() => router.push(`/user/@${post?.user?.username}`)} className="flex-shrink-0 cursor-pointer">
+                  <ReputationBadge
+                    score={post?.reputation || 100}
+                    size="md"
+                    imagesrc={post?.user?.image}
+                  />
+                </button>
+                <div className="flex flex-col">
+                  <div className="flex items-center gap-2">
+                    <button disabled={post?.userHide} onClick={() => router.push(`/user/@${post?.user?.username}`)} className="text-sm font-semibold text-zinc-100 hover:text-purple-400 transition cursor-pointer">
+                      {post?.user?.name}
+                    </button>
+
+                    {post.userHide && (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold cursor-context-menu bg-purple-500/10 text-purple-400 border border-purple-500/20">
+                        Anonymous
+                      </span>
+                    )}
+                  </div>
+                  {/* Meta */}
+                  <span className="text-[10px] cursor-context-menu sm:text-xs font-light  text-zinc-500 sm:mt-0.5">
+                    @{post?.user?.username || "unknown"} • posted {formatPostTime(post.createdAt)}
+                  </span>
+                </div>
+
+              </div>
+
+            </div>
+
+            {/* More Button */}
+            <div className="relative" ref={menuRef}>
+              <button
+                onClick={() => setMenuOpen((prev) => !prev)}
+                className="text-zinc-500 cursor-pointer hover:text-white transition-colors"
+              >
+                <MoreHorizontal className="w-5 h-5" />
+              </button>
+
+              {menuOpen && (
+                <div className="absolute right-0 mt-2 w-44 rounded-xl bg-zinc-900 backdrop-blur-xl border border-white/10 shadow-xl p-1 z-50 animate-in fade-in zoom-in-95 duration-100">
+
+                  {/* OWNER MENU */}
+                  {isOwner && (
+                    <>
+                      <button onClick={()=>setOpenEdit(true)} className="menu-item">Edit Post</button>
+                      <button
+                        onClick={() =>
+                          openConfirm({
+                            title: "Delete Post",
+                            message: "Are you sure you want to delete this post? This action cannot be undone.",
+                            onConfirm: () => handleDelete(post.id),
+                          })
+                        }
+                        className="menu-item "
+                        style={{ color: "red" }}
+                      >
+                        Delete Post
+                      </button>
+                      {/* <button className="menu-item">Copy Link</button> */}
+                    </>
+                  )}
+
+                  {/* OTHER USER */}
+                  {!isOwner && isLoggedIn && (
+                    <>
+                      <button onClick={() => router.push(`/user/@${post?.user?.username}`)} className="menu-item">View Profile</button>
+                      <button className="menu-item text-red-400">Report</button>
+                      <button className="menu-item text-red-400">Block</button>
+                      {/* <button className="menu-item">Copy Link</button> */}
+                    </>
+                  )}
+
+                  {/* LOGGED OUT */}
+                  {!isLoggedIn && (
+                    <>
+                      <button
+                        onClick={() => openLogin()}
+                        className="menu-item text-purple-400"
+                      >
+                        Login to interact
+                      </button>
+                    </>
+                  )}
+
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Post Content */}
+          <div className="max-w-2xl md:pl-12 space-y-1">
+            <p
+              className={`${!expanded ? "line-clamp-6" : ""}  text-zinc-200 text-sm sm:text-base font-bold whitespace-pre-line leading-relaxed break-words`}
+            >
+              {displayText}
+              {isLong && !expanded && "... "}
+            </p>
+            {isLong && (
+              <button
+                onClick={() => setExpanded(!expanded)}
+                className="text-sm text-zinc-500 hover:text-purple-400 mt-1 transition"
+              >
+                {expanded ? "Show less" : "Read more"}
+              </button>
+            )}
+          </div>
+
+
+
+
+
+          {/* Divider */}
+          <div className=" pt-2 sm:pt-4 border-t border-white/5 flex items-center justify-between">
+
+            < div className="flex items-center gap-6 sm:gap-8" >
+
+              <div className="flex items-center gap-4 sm:gap-6">
+                {/* Like */}
+                < button
+                  onClick={() => isLoggedIn ? handleReaction(post.id, "LIKE") : openLogin()}
+                  className={`flex items-center gap-1.5 text-sm transition ${post?.userReaction === "LIKE"
+                    ? "text-purple-500"
+                    : "text-zinc-500 hover:text-purple-500"
+                    }`}
+                >
+                  <ThumbsUp
+                    className={`w-4 h-4 ${post?.userReaction === "LIKE" ? "fill-purple-500" : ""
+                      }`}
+                  />
+                  <span>{post?.likes}</span>
+                </button >
+                < button
+                  onClick={() => isLoggedIn ? handleReaction(post.id, "DISLIKE") : openLogin()}
+                  className={`flex items-center gap-1.5 text-sm transition ${post?.userReaction === "DISLIKE"
+                    ? "text-purple-500"
+                    : "text-zinc-500 hover:text-purple-500"
+                    }`}
+                >
+                  <ThumbsDown
+                    className={`w-4 h-4 ${post?.userReaction === "DISLIKE" ? "fill-purple-500" : ""
+                      }`}
+                  />
+                  {/* <span>{post?.dislikes}</span> */}
+                </button >
+              </div>
+
+              {/* Comment */}
+              < button onClick={() => router.push(`/post/${post.id}`)} className="flex items-center gap-1.5 text-sm text-zinc-500 hover:text-blue-500 transition cursor-pointer" >
+                <MessageSquare className="w-4 h-4" />
+                <span>{post?.comments?.length || 0}</span>
+              </button >
+
+            </div >
+            {/* Report */}
+            <button className="text-zinc-500 hover:text-red-500 transition">
+              <Flag className="w-4 h-4" />
+            </button>
+
+          </div>
+
+        </div>
+
+      </GlassCard>
+      {openEdit && <PostModal mode="edit" post={post} onClose={() => setOpenEdit(false)} setposts={setPosts} />}
+    </motion.div >
+  )
+}
+

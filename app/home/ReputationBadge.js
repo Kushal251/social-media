@@ -1,0 +1,39 @@
+"use client"
+
+import { UserIcon } from "lucide-react";
+
+export const ReputationBadge = ({ score, size = "lg", imagesrc }) => {
+  const getColor = () => {
+    if (score > 80) return "border-green-500 shadow-[0_0_10px_rgba(34,197,94,0.3)]";
+    if (score > 40) return "border-yellow-500 shadow-[0_0_10px_rgba(250,204,21,0.3)]";
+    return "border-red-500 shadow-[0_0_10px_rgba(239,68,68,0.3)]";
+  };
+
+  const sizes = {
+    sm: "w-8 h-8 border-[1.5px]",
+    md: "w-12 h-12 border-2",
+    lg: "w-16 h-16 border-2"
+  };
+
+
+
+  return (
+    <div className={`relative rounded-full p-[2px] ${getColor()} ${sizes[size]} flex items-center justify-center bg-[#0B0B12]`}>
+      <div className="w-full h-full rounded-full overflow-hidden">
+        {imagesrc ? (
+          <img
+            src={imagesrc}
+            alt="Profile"
+           
+            className="w-full h-full rounded-full object-cover"
+          />
+
+        ) : (
+          <div className="w-full h-full flex items-center justify-center text-zinc-500 text-sm">
+            <UserIcon className="w-6 h-6" />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
