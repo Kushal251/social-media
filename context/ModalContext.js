@@ -3,13 +3,14 @@
 import { createContext, useContext, useEffect, useState } from "react"
 import LoginModal from "@/app/login/loginModel"
 import ConfirmModal from "@/components/modals/ConfirmModal"
+import PostModal from "@/components/modals/postModel"
 
 const ModalContext = createContext(null)
 
 export const ModalProvider = ({ children }) => {
   const [modal, setModal] = useState(null)
-   const [loginOpen, setLoginOpen] = useState(false)
-   const [confirmOpen, setConfirmOpen] = useState(false)
+  const [loginOpen, setLoginOpen] = useState(false)
+
   const openLogin = () => {
     setModal({ type: "LOGIN" })
     setLoginOpen(true)
@@ -22,11 +23,17 @@ export const ModalProvider = ({ children }) => {
       message,
       onConfirm,
     })
-
+  const openCreate = ({mode = "create", postData = null, setposts = null}) =>
+    setModal({
+      type: "CREATE",
+      mode,
+      postData,
+      setposts
+    })
   const closeModal = () => {
     setModal(null)
-    setConfirmOpen(false)
-  } 
+
+  }
   useEffect(() => {
     if (modal) {
       document.body.style.overflow = "hidden"
@@ -40,7 +47,7 @@ export const ModalProvider = ({ children }) => {
   }, [modal])
 
   return (
-    <ModalContext.Provider value={{ openLogin, openConfirm, closeModal }}>
+    <ModalContext.Provider value={{ openLogin, openConfirm, openCreate, closeModal }}>
       {children}
 
       {modal?.type === "LOGIN" && (
@@ -56,6 +63,14 @@ export const ModalProvider = ({ children }) => {
             closeModal()
           }}
           onCancel={closeModal}
+        />
+      )}
+      {modal?.type === "CREATE" && (
+        <PostModal
+          mode={modal.mode}
+          post={modal.postData}
+          setPosts={modal.setposts}
+          onClose={closeModal}
         />
       )}
     </ModalContext.Provider>

@@ -9,7 +9,7 @@ import {
   Flag
 } from "lucide-react"
 import { GlassCard } from "@/components/landingPage/GlassCard"
-import { ReputationBadge } from "../home/ReputationBadge"
+import { ReputationBadge } from "../../components/ReputationBadge"
 import { useState, useRef, useEffect } from "react"
 import { formatPostTime } from "@/src/utils/formatPostTime"
 import { useRouter } from "next/navigation"

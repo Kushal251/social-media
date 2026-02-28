@@ -7,12 +7,13 @@ import axios from "axios"
 import { useRouter } from "next/navigation"
 import LoginModal from "../../app/login/loginModel"
 import { useSession } from "next-auth/react"
-
-export default function PostModal({ mode = "create", post ,onClose,setposts}) {
+import PostLimitModal from "./PostLimitModal"
+export default function PostModal({ mode = "create", post, onClose, setposts }) {
 
   const [loading, setLoading] = useState(false)
   const [content, setContent] = useState(post?.content || "")
   const [anonymous, setAnonymous] = useState(post?.userHide || false)
+  const [showLimitModal, setShowLimitModal] = useState(false)
   const router = useRouter()
   const { data: session } = useSession()
   const [showLogin, setShowLogin] = useState(false)
@@ -22,7 +23,7 @@ export default function PostModal({ mode = "create", post ,onClose,setposts}) {
       document.body.style.overflow = "auto"
     }
   }, [])
-  
+
 
 
 
@@ -42,18 +43,32 @@ export default function PostModal({ mode = "create", post ,onClose,setposts}) {
           content,
           anonymous,
         })
-        setposts(prev => prev.map(p => p.id === post.id ? {...p, content, userHide: anonymous} : p))
+        if (setposts) {
+          setposts(prev => prev.map(p => p.id === post.id ? { ...p, content, userHide: anonymous } : p))
+
+        }
+        window.location.reload()
       } else {
         await axios.post("/api/post/create", {
           content,
           anonymous,
         })
-        setposts(prev => [{...prev, content, userHide: anonymous, user: {id: session.user.id, name: session.user.name}}, ...prev])
       }
 
       onClose()
 
     } catch (error) {
+
+      if (error.response?.data?.error === "LIMIT_REACHED") {
+        setShowLimitModal(true)
+        //  onClose()
+
+
+        return
+      }
+
+      console.log(error);
+
       alert("Something went wrong")
     } finally {
       setLoading(false)
@@ -145,6 +160,12 @@ export default function PostModal({ mode = "create", post ,onClose,setposts}) {
         <LoginModal
           isOpen={showLogin}
           onClose={() => onClose()} />
+      )}
+      {/* Post Limit Modal */}
+      {showLimitModal && (
+        <PostLimitModal
+          onClose={() => setShowLimitModal(false)}
+        />
       )}
     </div>
   )

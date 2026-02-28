@@ -18,9 +18,30 @@
     --foreground: #ededed;
   }
 }
+
 .menu-item {
   @apply w-full text-left px-3 py-2 text-sm text-zinc-300 hover:bg-white/5 hover:text-white rounded-lg transition;
 }
+
+.shimmer {
+  position: absolute;
+  top: 0;
+  left: -150%;
+  height: 100%;
+  width: 50%;
+  background: linear-gradient(90deg,
+      transparent,
+      rgba(255, 255, 255, 0.06),
+      transparent);
+  animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  100% {
+    left: 150%;
+  }
+}
+
 body {
   background: var(--background);
   color: var(--foreground);

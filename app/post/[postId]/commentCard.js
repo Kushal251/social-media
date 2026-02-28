@@ -1,6 +1,6 @@
 import { formatPostTime } from '@/src/utils/formatPostTime'
 import React, { useEffect, useRef, useState } from 'react'
-import { ReputationBadge } from '@/app/home/ReputationBadge'
+import { ReputationBadge } from '@/components/ReputationBadge'
 import { Heart, MoreHorizontal, MoreVertical } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useSession } from 'next-auth/react'

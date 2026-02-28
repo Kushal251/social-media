@@ -1,9 +1,9 @@
 "use client"
 
 import { motion } from "motion/react"
-import { Heart, MessageSquare, Flag, MoreHorizontal, ThumbsUp, ThumbsDown } from "lucide-react"
+import { Heart, MessageSquare, Flag, MoreHorizontal, ThumbsUp, ThumbsDown, MoreVertical } from "lucide-react"
 import { GlassCard } from "@/components/landingPage/GlassCard"
-import { ReputationBadge } from "./ReputationBadge"
+import { ReputationBadge } from "../../components/ReputationBadge"
 import { useState, useEffect, useRef, use } from "react"
 import { formatPostTime } from "@/src/utils/formatPostTime"
 import { useRouter } from "next/navigation"
@@ -11,7 +11,8 @@ import { useSession } from "next-auth/react"
 import { useModal } from "@/context/ModalContext"
 import axios from "axios"
 import PostModal from "@/components/modals/postModel"
-export const PostCard = ({ post, handleReaction, setPosts }) => {
+import { FollowButton } from "../user/followBtn"
+export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
   const [expanded, setExpanded] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const { data: session } = useSession()
@@ -21,8 +22,9 @@ export const PostCard = ({ post, handleReaction, setPosts }) => {
   const isOwner = session?.user?.id === post?.user?.id
   const [isLoggedIn, setIsLoggedIn] = useState(false)
   // const isLoggedIn = !!session?.user
-  const { openLogin, openConfirm } = useModal()
-  const [openEdit, setOpenEdit] = useState(false)
+  const { openLogin, openConfirm, openCreate } = useModal()
+  
+  const [following, setFollowing] = useState(isFollowing)
   useEffect(() => {
     setIsLoggedIn(!!session?.user)
   }, [session]);
@@ -97,7 +99,7 @@ export const PostCard = ({ post, handleReaction, setPosts }) => {
 
     >
       <GlassCard
-        className=" p-3 sm:p-6 border   border-white/5 hover:border-purple-500/20 transition-all duration-300 overflow-hidden"
+        className=" p-4 sm:p-6 border   border-white/5 hover:scale-102 transition-all duration-300 overflow-hidden"
         hoverEffect={false}
       >
         <div className="flex flex-col gap-2">
@@ -118,9 +120,22 @@ export const PostCard = ({ post, handleReaction, setPosts }) => {
                 </button>
                 <div className="flex flex-col">
                   <div className="flex items-center gap-2">
-                    <button disabled={post?.userHide} onClick={() => router.push(`/user/@${post?.user?.username}`)} className="text-sm font-semibold text-zinc-100 hover:text-purple-400 transition cursor-pointer">
+                    <button disabled={post?.userHide} onClick={() => router.push(`/user/@${post?.user?.username}`)} className="text-sm font-semibold text-[#dbdcdf] hover:text-purple-400 transition cursor-pointer">
                       {post?.user?.name}
                     </button>
+                    {/* follow button only for not followed  users  and annomous users can't be followed so no follow button for them  */}
+                    {!post?.userHide && post?.user?.id !== session?.user?.id && !isFollowing && (
+                      <div className="max-w-40   scale-80 flex items-center gap-4  justify-center ">
+                        <span className=" italic">•</span>
+                        <FollowButton
+                          username={post?.user?.username}
+                          isFollowing={isFollowing}
+                          setFollowing={setFollowing}
+                          following={following}
+                          style
+                        />
+                      </div>
+                    )}
 
                     {post.userHide && (
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold cursor-context-menu bg-purple-500/10 text-purple-400 border border-purple-500/20">
@@ -129,7 +144,7 @@ export const PostCard = ({ post, handleReaction, setPosts }) => {
                     )}
                   </div>
                   {/* Meta */}
-                  <span className="text-[10px] cursor-context-menu sm:text-xs font-light  text-zinc-500 sm:mt-0.5">
+                  <span className="text-[10px] cursor-context-menu sm:text-xs font-light  text-[#676869] sm:mt-0.5">
                     @{post?.user?.username || "unknown"} • posted {formatPostTime(post.createdAt)}
                   </span>
                 </div>
@@ -138,13 +153,14 @@ export const PostCard = ({ post, handleReaction, setPosts }) => {
 
             </div>
 
+
             {/* More Button */}
             <div className="relative" ref={menuRef}>
               <button
                 onClick={() => setMenuOpen((prev) => !prev)}
-                className="text-zinc-500 cursor-pointer hover:text-white transition-colors"
+                className="text-[#dbdcdf] cursor-pointer hover:text-white transition-colors"
               >
-                <MoreHorizontal className="w-5 h-5" />
+                <MoreVertical className="w-5 h-5" />
               </button>
 
               {menuOpen && (
@@ -153,7 +169,7 @@ export const PostCard = ({ post, handleReaction, setPosts }) => {
                   {/* OWNER MENU */}
                   {isOwner && (
                     <>
-                      <button onClick={()=>setOpenEdit(true)} className="menu-item">Edit Post</button>
+                      <button  onClick={() => openCreate({mode:"edit" ,postData:post,setposts:setPosts})} className="menu-item">Edit Post</button>
                       <button
                         onClick={() =>
                           openConfirm({
@@ -175,8 +191,19 @@ export const PostCard = ({ post, handleReaction, setPosts }) => {
                   {!isOwner && isLoggedIn && (
                     <>
                       <button onClick={() => router.push(`/user/@${post?.user?.username}`)} className="menu-item">View Profile</button>
-                      <button className="menu-item text-red-400">Report</button>
-                      <button className="menu-item text-red-400">Block</button>
+                      {/* <button onClick={() => openConfirm({
+                        title: following ? "Unfollow User" : "Follow User",
+                        message: `Are you sure you want to ${following ? "unfollow" : "follow"} @${post?.user?.username}?`,
+                        onConfirm: () => setFollowing(prev => !prev),
+                      })} className="menu-item">
+                        {following ? "Unfollow" : "Follow"}
+                      </button> */}
+                              <button onClick={()=>openConfirm({
+                                title: "Report User",
+                                message:"Are you sure you want to report this user?",
+                                onConfirm: () => (alert("User reported"))
+                              })} className="menu-item text-red-400">Report</button>
+                      {/* <button className="menu-item text-red-400">Block</button> */}
                       {/* <button className="menu-item">Copy Link</button> */}
                     </>
                   )}
@@ -196,6 +223,8 @@ export const PostCard = ({ post, handleReaction, setPosts }) => {
                 </div>
               )}
             </div>
+
+
           </div>
 
           {/* Post Content */}
@@ -231,7 +260,7 @@ export const PostCard = ({ post, handleReaction, setPosts }) => {
                   onClick={() => isLoggedIn ? handleReaction(post.id, "LIKE") : openLogin()}
                   className={`flex items-center gap-1.5 text-sm transition ${post?.userReaction === "LIKE"
                     ? "text-purple-500"
-                    : "text-zinc-500 hover:text-purple-500"
+                    : "text-[#dbdcdf] hover:text-purple-500"
                     }`}
                 >
                   <ThumbsUp
@@ -244,7 +273,7 @@ export const PostCard = ({ post, handleReaction, setPosts }) => {
                   onClick={() => isLoggedIn ? handleReaction(post.id, "DISLIKE") : openLogin()}
                   className={`flex items-center gap-1.5 text-sm transition ${post?.userReaction === "DISLIKE"
                     ? "text-purple-500"
-                    : "text-zinc-500 hover:text-purple-500"
+                    : "text-[#dbdcdf] hover:text-purple-500"
                     }`}
                 >
                   <ThumbsDown
@@ -256,23 +285,20 @@ export const PostCard = ({ post, handleReaction, setPosts }) => {
               </div>
 
               {/* Comment */}
-              < button onClick={() => router.push(`/post/${post.id}`)} className="flex items-center gap-1.5 text-sm text-zinc-500 hover:text-blue-500 transition cursor-pointer" >
+              < button onClick={() => router.push(`/post/${post.id}`)} className="flex items-center gap-1.5 text-sm text-[#dbdcdf] hover:text-blue-500 transition cursor-pointer" >
                 <MessageSquare className="w-4 h-4" />
                 <span>{post?.comments?.length || 0}</span>
               </button >
 
             </div >
             {/* Report */}
-            <button className="text-zinc-500 hover:text-red-500 transition">
-              <Flag className="w-4 h-4" />
-            </button>
 
           </div>
 
         </div>
 
       </GlassCard>
-      {openEdit && <PostModal mode="edit" post={post} onClose={() => setOpenEdit(false)} setposts={setPosts} />}
+    
     </motion.div >
   )
 }

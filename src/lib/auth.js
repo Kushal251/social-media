@@ -1,6 +1,6 @@
 import { PrismaAdapter } from "@auth/prisma-adapter"
 import { prisma } from "@/prisma/lib/prisma"
-import GitHubProvider from "next-auth/providers/github"
+import GoogleProvider from "next-auth/providers/google"
 
 export const authOptions = {
   secret: process.env.NEXTAUTH_SECRET,
@@ -13,45 +13,23 @@ export const authOptions = {
 
 
   providers: [
-    GitHubProvider({
-      clientId: process.env.GITHUB_ID,
-      clientSecret: process.env.GITHUB_SECRET,
+    GoogleProvider({
+      clientId: process.env.GOOGLE_CLIENT_ID,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
     }),
   ],
 
   callbacks: {
     async signIn({ user }) {
-      if (!user.email) return true
-
-      const existingUser = await prisma.user.findUnique({
-        where: { email: user.email },
+       await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          lastActiveAt: new Date(),
+        },
       })
-
-      if (existingUser && !existingUser.username) {
-        const baseUsername = user.email.split("@")[0].toLowerCase().replace(/[^a-z0-9]/g, "")
-
-        let username = baseUsername
-        let counter = 1
-
-        while (
-          await prisma.user.findUnique({
-            where: { username },
-          })
-        ) {
-          username = `${baseUsername}${counter}`
-          counter++
-        }
-
-        await prisma.user.update({
-          where: { email: user.email },
-          data: { username },
-        })
-      }
-
       return true
     },
 
-    // 🔥 ADD THIS PART
     async session({ session, user }) {
       if (session.user) {
         session.user.id = user.id
@@ -61,8 +39,38 @@ export const authOptions = {
     },
   },
 
+  events: {
+    async createUser({ user }) {
+      if (!user.email) return
 
-  pages: {
-    signIn: "/login",
+      const baseUsername = user.email
+        .split("@")[0]
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "")
+
+      let username = baseUsername
+      let counter = 1
+
+      while (
+        await prisma.user.findUnique({
+          where: { username },
+        })
+      ) {
+        username = `${baseUsername}${counter}`
+        counter++
+      }
+
+      await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          username,
+          lastActiveAt: new Date(),
+        },
+      })
+    },
   },
+
+  // pages: {
+  //   signIn: "/login",
+  // },
 }

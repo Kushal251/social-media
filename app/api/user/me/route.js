@@ -20,10 +20,24 @@ export async function GET() {
             name: true,
             bio: true,
             image: true,
-            username: true
+            username: true,
+            _count: {
+                select: {
+                    followers: true,
+                    following: true,
+                },
+            },      
         },
+
     })
 
 
-    return NextResponse.json(user)
+    return NextResponse.json({
+        name: user.name,
+        bio: user.bio,
+        image: user.image,  
+        username: user.username,
+        followers: user._count.followers,
+        following: user._count.following,
+    })
 }

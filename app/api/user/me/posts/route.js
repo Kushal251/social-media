@@ -1,5 +1,6 @@
 import { prisma } from "@/prisma/lib/prisma"
 import { authOptions } from "@/src/lib/auth"
+import { generateAnonymousIdentity } from "@/src/utils/anonymousIdentity"
 import { getServerSession } from "next-auth"
 import { NextResponse } from "next/server"
 
@@ -55,17 +56,31 @@ export async function GET(req) {
                 where: whereCondition
             })
         ])
-
         const formatted = posts.map(post => {
+            let userData = post.user
             const userReaction =
                 post.reactions.find(r => r.userId === userId)?.type || null
 
+            if (post.userHide) {
+                const anon = generateAnonymousIdentity(post.id)
+                userData = {
+                    id: post.user.id,
+                    name: anon.name,
+                    username: anon.username,
+                    image: anon.image
+                }
+            }
+
+
             return {
                 ...post,
+                user: userData,
                 userReaction,
                 reactions: undefined
             }
         })
+
+        
 
         return NextResponse.json({
             posts: formatted,

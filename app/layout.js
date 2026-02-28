@@ -26,13 +26,14 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased pt-20`}
+        className={`${geistSans.variable} bg-[#0B0B12] ${geistMono.variable} antialiased pt-20`}
+        style={{backgroundColor:"#0B0B12"}}
       >
         <Sessionwrapper>
           <ModalProvider>
-            <Navbar />
-            {children}
-            <Footer />
+              <Navbar />
+                {children} 
+              <Footer />
           </ModalProvider>
 
         </Sessionwrapper>

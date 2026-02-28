@@ -20,6 +20,20 @@ export async function POST(req) {
         if (content.length > 700) {
             return NextResponse.json({ error: "Max 700 characters" }, { status: 400 })
         }
+        // Count existing posts
+        const postCount = await prisma.post.count({
+            where: { userId: session.user.id }
+        })
+
+        if (postCount >= 50) {
+            return NextResponse.json(
+                {
+                    error: "LIMIT_REACHED",
+                    message: "You have reached the maximum number of posts allowed (50). Please delete some posts to create new ones."
+                },
+                { status: 403 }
+            )
+        }
 
 
         const post = await prisma.post.create({
@@ -50,6 +64,10 @@ export async function POST(req) {
                 user: fakeUser,
             }
         }
+        await prisma.user.update({
+            where: { id: session.user.id },
+            data: { lastActiveAt: new Date() }
+        })
 
         return NextResponse.json(safePost)
 

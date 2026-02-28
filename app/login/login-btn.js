@@ -28,16 +28,16 @@ export default function LoginBtn() {
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.96 }}
                 transition={{ type: "spring", stiffness: 300 }}
-                onClick={() => signIn("github", { callbackUrl: "/home" })}
+                onClick={() => signIn("google", { callbackUrl: "/home" })}
                 className="w-full h-12 flex items-center justify-center gap-3 border rounded-xl bg-[#fafafa] hover:bg-gray-100 shadow-sm hover:shadow-md transition"
             >
                 <img
-                    src="/github-142-svgrepo-com.svg"
+                    src="https://www.svgrepo.com/show/475656/google-color.svg"
                     className="w-5"
                     alt="Google"
                 />
                 <span className="font-medium text-gray-700">
-                    Continue with GitHub
+                    Continue with Google
                 </span>
             </motion.button>
 

@@ -60,21 +60,69 @@ export async function POST(req) {
                 { status: 404 }
             )
         }
-        const comment = await prisma.comment.create({
-            data: {
-                content,
-                postId: post.id,
-                userId: user.id,
-                parentId: parentId || null
-            },
-            include: {
-                user: true,
-                replies: {
-                    include: { user: true },
-                    orderBy: { createdAt: "desc" }
+        const userCommentCount = await prisma.comment.count({
+            where: { userId: user.id }
+        })
+
+        if (userCommentCount >= 100) {
+            const worstComment = await prisma.comment.findFirst({
+                where: { userId: user.id },
+                orderBy: [
+                    { likeCount: "asc" },      // lowest likes first
+                    { createdAt: "asc" }       // oldest first
+                ]
+            })
+
+            if (worstComment) {
+                await prisma.comment.delete({
+                    where: { id: worstComment.id }
+                })
+            }
+        }
+        const comment = await prisma.$transaction(async (tx) => {
+
+            const count = await tx.comment.count({
+                where: { userId: user.id }
+            })
+
+            if (count >= 100) {
+                const worst = await tx.comment.findFirst({
+                    where: { userId: user.id },
+                    orderBy: [
+                        { likeCount: "asc" },
+                        { createdAt: "asc" }
+                    ]
+                })
+
+                if (worst) {
+                    await tx.comment.delete({
+                        where: { id: worst.id }
+                    })
                 }
             }
+
+            return tx.comment.create({
+                data: {
+                    content,
+                    postId: post.id,
+                    userId: user.id,
+                    parentId: parentId || null
+                },
+                include: {
+                    user: true,
+                    replies: {
+                        include: { user: true },
+                        orderBy: { createdAt: "desc" }
+                    }
+                }
+            })
         })
+
+        await prisma.user.update({
+            where: { id: user.id },
+            data: { lastActiveAt: new Date() }
+        })
+
         return NextResponse.json(comment, { status: 201 })
     } catch (error) {
         console.error("Error creating comment:", error)

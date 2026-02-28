@@ -24,11 +24,14 @@ model User {
   posts         Post[]
   reactions     PostReaction[]
   commentReactions CommentReaction[]
+  followers     Follow[] @relation("followers")
+  following      Follow[] @relation("following")
   comments      Comment[]
   username      String?    @unique
   bio           String?
   avatar        String?
   reputation    Int       @default(0)
+  lastActiveAt DateTime? 
   createdAt     DateTime  @default(now())
 }
 
@@ -76,6 +79,7 @@ model Post {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   reactions PostReaction[]
   comments Comment[]
+ 
   likes     Int      @default(0)
   dislikes  Int      @default(0)
   userHide  Boolean  @default(false) 
@@ -132,4 +136,18 @@ model CommentReaction {
   @@index([commentId])
   @@index([userId])
 }
+model Follow {
+  id          String @id @default(cuid())
 
+  followerId  String
+  followingId String
+
+  follower    User   @relation("following", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User   @relation("followers", fields: [followingId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime @default(now())
+
+  @@unique([followerId, followingId]) // duplicate follow prevent
+  @@index([followingId])
+  @@index([followerId])
+}

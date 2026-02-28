@@ -72,6 +72,7 @@ export default function ThreadView({ parentComment,replies:initialReplies }) {
           ref={textareaRef}
           value={replyContent}
           onChange={(e) => setReplyContent(e.target.value)}
+          maxLength={60}
           placeholder="Write a reply..."
           className="w-full bg-transparent resize-none outline-none text-zinc-200"
         />
