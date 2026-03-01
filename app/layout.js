@@ -4,6 +4,7 @@ import Sessionwrapper from "@/components/Sessionwrapper";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { ModalProvider } from "@/context/ModalContext";
+import EnablePush from "@/components/EnablePush";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,6 +31,7 @@ export default function RootLayout({ children }) {
         style={{backgroundColor:"#0B0B12"}}
       >
         <Sessionwrapper>
+         
           <ModalProvider>
               <Navbar />
                 {children} 

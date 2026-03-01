@@ -58,13 +58,15 @@ export async function GET(req) {
         ])
         const formatted = posts.map(post => {
             let userData = post.user
+            const isOwner = session?.user?.id === post.userId;
             const userReaction =
                 post.reactions.find(r => r.userId === userId)?.type || null
 
             if (post.userHide) {
+               
                 const anon = generateAnonymousIdentity(post.id)
                 userData = {
-                    id: post.user.id,
+                    id: `anon-${post.id}`,
                     name: anon.name,
                     username: anon.username,
                     image: anon.image
@@ -74,6 +76,7 @@ export async function GET(req) {
 
             return {
                 ...post,
+                isOwner: isOwner,
                 user: userData,
                 userReaction,
                 reactions: undefined

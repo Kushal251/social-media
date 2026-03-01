@@ -1,14 +1,13 @@
 "use client"
 import { motion } from 'motion/react';
 import {
-  Eye, Search, Bell, Star, MessageSquare, UserPlus,
-  Flag, MoreVertical, MoreHorizontal, Calendar, User as UserIcon,
-  Award, TrendingUp, Heart, ThumbsDown, ShieldCheck,
-  ChevronRight, ArrowLeft
+   Star,
+  Flag, User as UserIcon,
+  ArrowLeft
 } from 'lucide-react';
 import { GlassCard } from '@/components/landingPage/GlassCard';
-import Image from 'next/image';
-import { use, useEffect, useRef, useState } from 'react';
+
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import axios from 'axios';
@@ -18,6 +17,7 @@ import { useSession } from 'next-auth/react';
 import { FollowButton } from '../followBtn';
 import { ProfileHeaderSkeleton } from '@/components/skeletons/ProfileHeaderSkeleton';
 import { PostSkeleton } from '@/components/skeletons/PostSkeleton';
+import { useModal } from '@/context/ModalContext';
 
 // --- Sub-components ---
 
@@ -32,8 +32,7 @@ const StatItem = ({ label, onClick, value, colorClass = "text-zinc-100" }) => (
 
 
 
-// --- Main Page ---
-
+// --- Main Page -
 export default function UserProfile({ totalLikes }) {
   const [activeTab, setActiveTab] = useState('Posts');
   const [isFollowing, setIsFollowing] = useState(false);
@@ -50,9 +49,9 @@ export default function UserProfile({ totalLikes }) {
     following: user?.following || 0
   })
 
-  const [showLogin, setShowLogin] = useState(false)
+ const { openLogin } = useModal()
   const loaderRef = useRef(null)
-  const tabs = ['Posts', 'Ratings'];
+  const tabs = ['Posts'];
   const params = useParams()
   const router = useRouter()
   const [error, setError] = useState(null)
@@ -173,7 +172,7 @@ export default function UserProfile({ totalLikes }) {
   }, [activeTab, hasMore, postLoading])
   const handleReaction = async (postId, type) => {
     if (!session) {
-      setShowLogin(true)
+     openLogin()
       return
     }
 

@@ -4,6 +4,7 @@ import { authOptions } from "@/src/lib/auth"
 import { prisma } from "@/prisma/lib/prisma"
 import { generateAnonymousIdentity } from "@/src/utils/anonymousIdentity"
 
+
 export async function POST(req) {
     try {
         const session = await getServerSession(authOptions)
@@ -58,17 +59,23 @@ export async function POST(req) {
 
         if (post.userHide) {
             const fakeUser = generateAnonymousIdentity()
-
+             const isOwner = session?.user?.id === post.userId;
             safePost = {
                 ...post,
+                userId: undefined,
                 user: fakeUser,
+                isOwner: isOwner
+            }
+        }else {
+            safePost = {
+                ...post,
+                isOwner: session?.user?.id === post.userId
             }
         }
         await prisma.user.update({
             where: { id: session.user.id },
             data: { lastActiveAt: new Date() }
         })
-
         return NextResponse.json(safePost)
 
     } catch (error) {

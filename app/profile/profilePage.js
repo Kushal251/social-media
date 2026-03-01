@@ -269,7 +269,7 @@ export default function ProfilePage({ totalLikes }) {
   )
 
 
-  const tabs = ['Posts', 'Anonymous', 'Ratings'];
+  const tabs = ['Posts', 'Anonymous'];
 
   return (
     <div className="min-h-screen bg-[#0B0B12] text-zinc-100 font-inter pb-6">
@@ -299,7 +299,7 @@ export default function ProfilePage({ totalLikes }) {
                     <ReputationRing score={92} imagesrc={optimizedImage || null} />
 
                     <div className=" w-full sm:mx-auto self-end md:self-center max-w-120 mx-0  flex justify-between gap-4 sm:gap-8 ">
-                      <StatItem onClick={() => router.push(`/user/@${user?.username}/connections`)}  label="likes" value={totalLikes || 0} colorClass="text-purple-400" />
+                      <StatItem onClick={() => router.push(`/user/@${user?.username}/connections`)} label="likes" value={totalLikes || 0} colorClass="text-purple-400" />
                       <StatItem onClick={() => router.push(`/user/@${user?.username}/connections`)} label={user?.followers > 1 ? "Followers" : "Follower"} value={user?.followers || 0} colorClass="text-green-400" />
                       {/* <StatItem label="Dislikes" value="84" icon={ThumbsDown} colorClass="text-red-400" /> */}
                       <StatItem onClick={() => router.push(`/user/@${user?.username}/connections`)} label="Following" value={user?.following || 0} colorClass="text-blue-400" />
@@ -413,9 +413,13 @@ export default function ProfilePage({ totalLikes }) {
             )}
             {activeTab === "Anonymous" && (
               <div className="space-y-4">
-                {anonymousPosts.map(post => (
+                {anonymousPosts.length === 0 && !anonymousLoading ? (
+                 <EmptyFeedCard />
+                ) : (anonymousPosts.map(post => (
                   <PostCard key={post.id} post={post} handleReaction={handleReaction} setPosts={setAnonymousPosts} />
-                ))}
+                )))}
+
+            
 
                 <div ref={anonymousLoaderRef} className="h-10" />
 

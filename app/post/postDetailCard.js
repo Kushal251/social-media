@@ -29,8 +29,6 @@ export default function PostDetailCard({ post, comments }) {
   const [openEdit, setOpenEdit] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef(null)
-
-  const isOwner = session?.user?.id === post?.user?.id
   const isLoggedIn = !!session?.user
 
   // Close menu outside click
@@ -150,7 +148,7 @@ export default function PostDetailCard({ post, comments }) {
                 {menuOpen && (
                   <div className="absolute right-0 mt-2 w-44 rounded-xl bg-zinc-900 backdrop-blur-xl border border-white/10 shadow-xl p-1 z-50">
 
-                    {isOwner && (
+                    {post?.isOwner && (
                       <>
                         <button
                           onClick={() => setOpenEdit(true)}
@@ -175,7 +173,7 @@ export default function PostDetailCard({ post, comments }) {
                       </>
                     )}
 
-                    {!isOwner && isLoggedIn && (
+                    {!post?.isOwner && isLoggedIn && (
                       <>
                         <button
                           onClick={() =>

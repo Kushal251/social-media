@@ -58,25 +58,26 @@ export async function GET(req) {
     if (post.userHide) {
       const anon = generateAnonymousIdentity(post.id)
       userData = {
-        id: post.user.id,
+        id: `anon-${post.id}`,
         name: anon.name,
         username: anon.username,
         image: anon.image
       }
     }
 
-
+    const isOwner = session?.user?.id === post.userId;
     return {
       ...post,
       user: userData,
+      userId: undefined,
       userReaction: userId ? post.reactions[0]?.type || null : null,
-      reactions: undefined
+      reactions: undefined,
+      isOwner
     }
   })
 
   const viewerFollowingIds = await getViewerFollowingIds(userId);
-
-
+  
 
 
   return NextResponse.json({

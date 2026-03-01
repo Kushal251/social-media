@@ -1,5 +1,6 @@
 import { UserIcon } from "lucide-react";
 import { motion } from "framer-motion";
+
 export const ReputationRing = ({ score, imagesrc }) => {
   const getColors = () => {
     if (score > 80) return { border: "border-green-500", glow: "shadow-[0_0_20px_rgba(34,197,94,0.4)]", text: "text-green-500", label: "Trusted" };
@@ -8,7 +9,7 @@ export const ReputationRing = ({ score, imagesrc }) => {
   };
 
   const colors = getColors();
-
+ 
   return (
     <div className="relative group max-w-30 max-sm:mx-2 max-sm:mt-2  ">
       <motion.div
@@ -32,9 +33,9 @@ export const ReputationRing = ({ score, imagesrc }) => {
         )}
 
       </div>
-      <div className={`absolute -bottom-2 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-[#0B0B12] border border-white/10 text-[10px] font-bold ${colors.text} whitespace-nowrap z-10 shadow-lg`}>
+      {/* <div className={`absolute -bottom-2 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-[#0B0B12] border border-white/10 text-[10px] font-bold ${colors.text} whitespace-nowrap z-10 shadow-lg`}>
         {colors.label}
-      </div>
+      </div> */}
     </div>
   );
 };

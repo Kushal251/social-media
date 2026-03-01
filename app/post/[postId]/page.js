@@ -10,6 +10,7 @@ import ThreadView from "./threadView"
 import { ChevronLeft } from "lucide-react"
 import { redirect } from "next/navigation"
 import Link from "next/link"
+import { generateAnonymousIdentity } from "@/src/utils/anonymousIdentity"
 export default async function PostPage({ params, searchParams }) {
   const session = await getServerSession(authOptions)
   let userId = session?.user?.id || null
@@ -60,6 +61,7 @@ export default async function PostPage({ params, searchParams }) {
 
 
   }
+    
   const post = await prisma.post.findUnique({
     where: { id: postId },
     include: {
@@ -69,6 +71,37 @@ export default async function PostPage({ params, searchParams }) {
         : false,
     }
   })
+  if (!post) return notFound()
+  
+
+  let safePost = post;
+ 
+  
+   
+  if (post?.userHide) {
+    const anon = generateAnonymousIdentity(post.id);
+     const isOwner = session?.user?.id === post?.userId;
+    safePost = {
+      ...post,
+      userId: undefined,
+      isOwner: isOwner,
+      user: {
+        id: `anon-${post.id}`,
+        name: anon.name,
+        username: anon.username,
+        image: anon.image,
+      }
+    };
+  }else {
+    safePost = {
+      ...post,
+      isOwner: session?.user?.id === post.userId
+    }
+  } 
+
+
+
+
 
   if (!post) return notFound()
 
@@ -102,7 +135,7 @@ export default async function PostPage({ params, searchParams }) {
         Back to home
       </Link>
 
-      <PostDetailCard post={post} comments={comments?.length} />
+      <PostDetailCard post={safePost} comments={comments?.length} />
       {threadId ? (
         <ThreadView parentComment={formattedParentComment} replies={formattedreplies} />
 

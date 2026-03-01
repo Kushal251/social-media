@@ -2,6 +2,7 @@ import { getServerSession } from "next-auth"
 import { authOptions } from "@/src/lib/auth"
 import { prisma } from "@/prisma/lib/prisma"
 import { NextResponse } from "next/server"
+import { sendPushToUser } from "@/src/lib/push/sendPushToUser"
 export async function POST(req, context) {
   try {
     const session = await getServerSession(authOptions)
@@ -20,8 +21,11 @@ export async function POST(req, context) {
       return NextResponse.json({ error: "User not found" }, { status: 404 })
     }
 
-    await prisma.$transaction(async (tx) => {
-
+    const result = await prisma.$transaction(async (tx) => {
+      let pushRecipientId = null;
+      const comment = await tx.comment.findUnique({
+        where: { id: commentId }
+      })
       const existing = await tx.commentReaction.findUnique({
         where: {
           userId_commentId: {
@@ -48,16 +52,29 @@ export async function POST(req, context) {
           }
         })
 
-        return
+        return { message: "Reaction removed" }
       }
 
-      await tx.commentReaction.create({
-        data: {
-          userId: user.id,
-          commentId,
-          like: true
+      let commentReaction;
+
+      try {
+        commentReaction = await tx.commentReaction.create({
+          data: {
+            userId: user.id,
+            commentId,
+            like: true
+          }
+        });
+      } catch (error) {
+        if (error.code === "P2002") {
+          // Another request already created it
+          return { message: "Already reacted" };
         }
-      })
+        throw error;
+      }
+      // when someone likes a comment, crate a notification for the comment owner
+
+
 
       await tx.comment.update({
         where: { id: commentId },
@@ -65,9 +82,30 @@ export async function POST(req, context) {
           likeCount: { increment: 1 }
         }
       })
+      if (comment && comment.userId !== user.id) {
+        await tx.notification.create({
+          data: {
+            type: "LIKE_COMMENT",
+            receiverId: comment.userId,
+            senderId: user.id,
+            commentId: comment.id
+          }
+        })
+        pushRecipientId = comment.userId;
+
+      }
+      return { message: "Reaction added", userReaction: commentReaction.like, pushRecipientId }
     })
 
-    return NextResponse.json({ message: "Reaction toggled" })
+    if (result.pushRecipientId) {
+      await sendPushToUser(result.pushRecipientId, {
+        title: "New Like",
+        body: `someone reacted to your comment`,
+        data: { type: "LIKE_COMMENT", commentId }
+      })
+    }
+
+    return NextResponse.json({ message: "Reaction toggled", ...result })
 
   } catch (error) {
     console.error("Error handling comment reaction:", error)

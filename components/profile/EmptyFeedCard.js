@@ -28,10 +28,10 @@ export function EmptyFeedCard() {
 
       <button
        onClick={() => openCreate({mode:"create"})}
-        className="bg-purple-600 p-3 self-center text-xs sm:text-sm sm:w-60  rounded-full flex items-center font-semibold justify-center gap-1 hover:bg-purple-700 active:scale-90 transition delay-90"
+        className="bg-purple-600 p-2 sm:p-3 self-center text-xs sm:text-sm sm:w-60  rounded-full flex items-center font-semibold justify-center gap-1 hover:bg-purple-700 active:scale-90 transition delay-90"
       >
         <PlusCircle className="h-5 w-5" />
-        Create Your First Post
+        Create Your  Post
       </button>
     </motion.div>
   )

@@ -5,7 +5,6 @@ import { FollowButton } from "../../followBtn";
 import { useState } from "react";
 
 import { ReputationRing } from "@/app/profile/profleImage";
-import { ReputationBadge } from "@/components/ReputationBadge";
 
 export default function UserCard({ user, viewerId ,isFollowing ,setList}) {
     const isSelf = viewerId === user.id;
@@ -18,7 +17,7 @@ export default function UserCard({ user, viewerId ,isFollowing ,setList}) {
     return (
         <div className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/5">
             <Link href={`/user/@${user.username}`} className="flex items-center gap-3">
-            <ReputationBadge score={92} imagesrc={optimizedImage || null} size="sm" />
+            <ReputationRing score={92} imagesrc={optimizedImage || null} size="sm" />
                 
                 <div>
                     <p className="text-white font-medium">

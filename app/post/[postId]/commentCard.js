@@ -179,7 +179,7 @@ export default function CommentCard({ comment:initCommmnet, handleReply, handleC
                 onClick={() => mentionReply ? mentionReply(comment.user?.username) : handleReply(comment.user?.username)}
                 className="text-sm text-purple-400 active:scale-95 transition duration-75"
             >
-                {reply ? "Reply" : comment._count.replies > 0 ? !glow ? `View ${comment._count.replies} repl${comment._count.replies > 1 ? "ies" : "y"}` : `${comment._count.replies} repl${comment._count.replies > 1 ? "ies" : "y"}` : "Reply"}
+                {reply ? "Reply" : comment?._count?.replies > 0 ? !glow ? `View ${comment._count.replies} repl${comment._count.replies > 1 ? "ies" : "y"}` : `${comment._count.replies} repl${comment._count.replies > 1 ? "ies" : "y"}` : "Reply"}
             </button>
 
         </div >

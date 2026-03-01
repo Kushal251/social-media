@@ -21,7 +21,7 @@ export async function POST(req) {
   }).then(user => user?.id);
   if (!userId) {
     return NextResponse.json({ error: "User not found" }, { status: 404 });
-  } 
+  }
 
   const existing = await prisma.follow.findUnique({
     where: {
@@ -45,6 +45,31 @@ export async function POST(req) {
       followingId: userId,
     },
   });
+  await prisma.follow.create({
+    data: {
+      followerId: currentUserId,
+      followingId: userId,
+    },
+  });
+
+  // 🔔 Create notification only once
+  const alreadyNotified = await prisma.notification.findFirst({
+    where: {
+      type: "FOLLOW",
+      senderId: currentUserId,
+      receiverId: userId
+    }
+  });
+
+  if (!alreadyNotified) {
+    await prisma.notification.create({
+      data: {
+        type: "FOLLOW",
+        receiverId: userId,
+        senderId: currentUserId
+      }
+    });
+  }
 
   return NextResponse.json({ followed: true });
 }

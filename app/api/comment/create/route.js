@@ -2,7 +2,7 @@ import { prisma } from "@/prisma/lib/prisma"
 import { authOptions } from "@/src/lib/auth"
 import { getServerSession } from "next-auth"
 import { NextResponse } from "next/server"
-
+import { sendPushToUser } from "@/src/lib/push/sendPushToUser"
 export async function POST(req) {
     try {
         const session = await getServerSession(authOptions)
@@ -30,9 +30,9 @@ export async function POST(req) {
                 { status: 400 }
             )
         }
-        if (content.length > 120) {
+        if (content.length > 150) {
             return NextResponse.json(
-                { error: "Content exceeds maximum length of 120 characters" },
+                { error: "Content exceeds maximum length of 150 characters" },
                 { status: 400 }
             )
         }
@@ -101,7 +101,12 @@ export async function POST(req) {
                 }
             }
 
-            return tx.comment.create({
+            const parent = parentId
+                ? await tx.comment.findUnique({ where: { id: parentId } })
+                : null
+
+            // ✅ FIRST create comment
+            const newComment = await tx.comment.create({
                 data: {
                     content,
                     postId: post.id,
@@ -116,6 +121,44 @@ export async function POST(req) {
                     }
                 }
             })
+            // 🔔 Create notification for post owner if it's a new comment (not a reply) and not commenting on own post
+            if (post.userId !== user.id) {
+                await tx.notification.create({
+                    data: {
+                        type: "COMMENT",
+                        receiverId: post.userId,
+                        senderId: user.id,
+                        postId: post.id,
+                        commentId: newComment.id
+                    }
+                })
+                await sendPushToUser(post.userId, {
+                    title: "New Comment!",
+                    body: `someone commented on your post!`
+                })
+            }
+
+
+
+
+            // 🔔 Case 2: Reply → Notify Comment Owner
+            if (parent && parent.userId !== user.id) {
+                await tx.notification.create({
+                    data: {
+                        type: "COMMENT",
+                        receiverId: parent.userId,
+                        senderId: user.id,
+                        postId: post.id,
+                        commentId: newComment.id
+                    }
+                })
+                await sendPushToUser(parent.userId, {
+                    title: "New Reply!",
+                    body: `someone replied to your comment!`
+                })
+            }
+
+            return newComment
         })
 
         await prisma.user.update({

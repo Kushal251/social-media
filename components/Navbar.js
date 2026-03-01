@@ -1,23 +1,74 @@
 "use client"
 
-import { Bell, Eye, Plus, Search, LogOut, User, Menu, TrendingUp, X, Home, Settings } from "lucide-react"
+import { Bell, Eye, Plus, Search, LogOut, User, Menu, TrendingUp, X, Home, Settings, PlusCircle } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useState, useRef, useEffect, use } from "react"
 import { signOut, useSession } from "next-auth/react"
 import { motion } from 'motion/react';
-
+import NotificationPopup from "./NotificationPopup"
 import { useModal } from "@/context/ModalContext"
-
+import { usePathname } from "next/navigation";
 import PostModal from "./modals/postModel"
+import axios from "axios"
+import EnablePush from "./EnablePush"
 export const Navbar = () => {
   const router = useRouter()
   const [mobileOpen, setMobileOpen] = useState(false)
   const { data: session } = useSession()
-  
+  const pathname = usePathname();
   const [open, setOpen] = useState(false)
   const { openLogin, openConfirm, openCreate } = useModal()
   const isLoggedIn = !!session?.user?.id
   const dropdownRef = useRef(null)
+  const [unreadCounts, setUnreadCounts] = useState({
+    FOLLOW: 0,
+    LIKE_POST: 0,
+    COMMENT: 0,
+    LIKE_COMMENT: 0,
+  });
+  const [showPopup, setShowPopup] = useState(false);
+
+  useEffect(() => {
+    const total =
+      unreadCounts.FOLLOW +
+      unreadCounts.LIKE_POST +
+      unreadCounts.COMMENT +
+      unreadCounts.LIKE_COMMENT;
+
+    if (total > 0) {
+      setShowPopup(true);
+    }
+  }, [unreadCounts, pathname]);
+  useEffect(() => {
+    if (!isLoggedIn) {
+      setUnreadCounts({
+        FOLLOW: 0,
+        LIKE_POST: 0,
+        COMMENT: 0,
+        LIKE_COMMENT: 0,
+      });
+      return;
+    }
+    async function fetchUnreadCounts() {
+      try {
+        const res = await axios.get("/api/notifications/unread-count");
+        if (res.status === 200) {
+          setUnreadCounts({
+            FOLLOW: res.data.counts.find(c => c.type === "FOLLOW")?._count.type || 0,
+            LIKE_POST: res.data.counts.find(c => c.type === "LIKE_POST")?._count.type || 0,
+            COMMENT: res.data.counts.find(c => c.type === "COMMENT")?._count.type || 0,
+            LIKE_COMMENT: res.data.counts.find(c => c.type === "LIKE_COMMENT")?._count.type || 0,
+          });
+        }
+      }
+      catch (error) {
+        console.error("Failed to fetch unread counts", error);
+      }
+    }
+    fetchUnreadCounts();
+  }, [isLoggedIn, pathname]);
+
+
 
   // 🔥 Close when clicking outside
   useEffect(() => {
@@ -36,6 +87,8 @@ export const Navbar = () => {
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-[#0B0B12]/90 border-b border-white/5 h-16">
+      {session?.user &&  <EnablePush />}
+      
       <div className="max-w-[1440px] mx-auto h-full px-4 flex items-center justify-between">
 
         {/* Logo */}
@@ -50,14 +103,18 @@ export const Navbar = () => {
           </button>
 
           {/* Logo */}
-          <div className="flex items-center gap-2 cursor-pointer">
-            <div className="p-1.5 bg-purple-600 rounded-lg hidden sm:block">
-              <Eye className="w-5 h-5 text-white" />
+          <button onClick={()=> router.push('/home')} className="flex  cursor-pointer items-center gap-2 active:scale-98 transition">
+            <div className=" rounded-lg hidden sm:block">
+              <img
+                src="https://res.cloudinary.com/dsb5aq7d2/image/upload/v1772290042/favicon_qfrjkc.png"
+                alt="Logo"
+                className="w-10 h-10"
+              />
             </div>
-            <span className="text-[16px] sm:text-lg font-bold font-mono text-white">
-              Unseen.Media
+            <span  className="text-[16px] sm:text-lg font-bold font-mono text-white">
+              UnseenPost.me
             </span>
-          </div>
+          </button>
         </div>
 
         {/* Right Side */}
@@ -76,13 +133,19 @@ export const Navbar = () => {
           </motion.div>) :
           <div className="flex items-center gap-4">
             {/* Notification */}
-            <button className="p-2 text-zinc-400 hover:text-purple-400 transition">
+            <button onClick={() => router.push("/notifications")} className=" relative p-2 text-zinc-400 hover:text-purple-400 transition">
               <Bell className="w-6 h-6" />
+              {showPopup && (
+                <NotificationPopup
+                  unreadCounts={unreadCounts}
+                  onClose={() => setShowPopup(false)}
+                />
+              )}
             </button>
 
             {/* Create Button */}
             <button
-             onClick={() => openCreate({mode:"create"})}
+              onClick={() => openCreate({ mode: "create" })}
               className="hidden sm:flex items-center gap-2 bg-purple-600 hover:bg-purple-500 text-white font-bold px-4 py-2 rounded-full text-sm transition"
             >
               <Plus className="w-4 h-4" /> Create
@@ -110,10 +173,17 @@ export const Navbar = () => {
                       router.push("/profile")
                       setOpen(false)
                     }}
-                    className="w-full flex items-center gap-3 px-2 sm:px-4 py-3 text-[13px] sm:text-sm text-zinc-300 hover:bg-purple-500/10 hover:text-purple-400 transition"
+                    className="w-full flex items-center gap-3 px-2 cursor-pointer sm:px-4 py-3 text-[13px] sm:text-sm text-zinc-300 hover:bg-purple-500/10 hover:text-purple-400 transition"
                   >
                     <User className="w-4 h-4" />
                     Profile
+                  </button>
+                  <button
+                    onClick={() => openCreate({ mode: "create" })}
+                    className=" w-full  text-[13px] sm:text-sm px-2 sm:px-4  py-3  cursor-pointer  flex  hover:bg-blue-500/10 hover:text-blue-400  gap-1 "
+                  >
+                    <PlusCircle className="h-5 w-5" />
+                    Create Post
                   </button>
 
                   <button
@@ -182,7 +252,7 @@ export const Navbar = () => {
               </button>
               {isLoggedIn && (
                 <>
-                  
+
                   <button
                     onClick={() => {
                       router.push("/profile")
@@ -194,7 +264,7 @@ export const Navbar = () => {
                     Profile
                   </button>
                   <button
-                    onClick={() => openCreate({mode:"create"})}
+                    onClick={() => openCreate({ mode: "create" })}
                     className="flex items-center gap-3 px-4 py-3 rounded-xl text-zinc-300 hover:bg-green-500/10 hover:text-green-400 transition"
                   >
                     <Plus className="w-5 h-5" />

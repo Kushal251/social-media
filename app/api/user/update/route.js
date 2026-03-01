@@ -7,8 +7,6 @@ import cloudinary from "@/src/lib/cloudinary"
 export async function PUT(req) {
   try {
     const session = await getServerSession(authOptions)
-     console.log("Session:", session);
-     
     if (!session?.user?.email || !session?.user?.id) {
       return NextResponse.json(
         { error: "Unauthorized" },
@@ -17,13 +15,63 @@ export async function PUT(req) {
     }
 
     const body = await req.json()
-    const { name, bio, image } = body
-    if(bio.length > 150) {
+    const { name, username, bio, image } = body
+    if (!name.trim()) {
+      return NextResponse.json(
+        { error: "Name is required" },
+        { status: 400 }
+      )
+    }
+    if (!username.trim()) {
+      return NextResponse.json(
+        { error: "Username is required" },
+        { status: 400 }
+      )
+    }
+    if (bio.length > 150) {
       return NextResponse.json(
         { error: "Bio must be under 150 characters" },
         { status: 400 }
       )
     }
+    const normalizedUsername = username.trim().toLowerCase();
+
+    // 🔒 Block usernames starting with "unseen"
+    if (normalizedUsername.startsWith("unseen")) {
+      return NextResponse.json(
+        { error: "Username not available" },
+        { status: 400 }
+      );
+    }
+    const RESERVED = [
+      "admin",
+      "support",
+      "moderator",
+      "root",
+      "system",
+      "official",
+    ];
+
+    if (RESERVED.includes(normalizedUsername)) {
+      return NextResponse.json(
+        { error: "Reserved for administrators." },
+        { status: 400 }
+      );
+    }
+    // 🔒 Username format validation
+    const USERNAME_REGEX = /^(?![_.])(?!.*[_.]{2})[a-z0-9._]{5,20}(?<![_.])$/;
+
+    if (!USERNAME_REGEX.test(normalizedUsername)) {
+      return NextResponse.json(
+        {
+          error:
+            "Username must be 5-20 characters, lowercase letters, numbers, '.' or '_'. No spaces or special characters.",
+        },
+        { status: 400 }
+      );
+    }
+
+
     // 🔥 If user removed avatar → delete from Cloudinary
     const existingUser = await prisma.user.findUnique({
       where: { email: session.user.email }
@@ -34,6 +82,16 @@ export async function PUT(req) {
         `unseen_avatars/${session.user.id}`
       )
     }
+    // username should be unique
+    const usernameTaken = await prisma.user.findUnique({
+      where: { username },
+    })
+    if (usernameTaken && usernameTaken.id !== session.user.id) {
+      return NextResponse.json(
+        { error: "Username already taken" },
+        { status: 400 }
+      )
+    }
 
     const updatedUser = await prisma.user.update({
       where: {
@@ -41,6 +99,7 @@ export async function PUT(req) {
       },
       data: {
         name,
+        username,
         bio,
         image,
       },

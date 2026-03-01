@@ -35,7 +35,7 @@ export default function CommentSection({ postId, initialComments }) {
         <textarea
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          maxLength={120}
+          maxLength={150}
           placeholder="Write something..."
           className="w-full bg-transparent resize-none outline-none text-zinc-200"
         />

@@ -12,16 +12,17 @@ import { useModal } from "@/context/ModalContext"
 import axios from "axios"
 import PostModal from "@/components/modals/postModel"
 import { FollowButton } from "../user/followBtn"
-export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
+export const PostCard = ({ post, handleReaction, setPosts, isFollowing  }) => {
   const [expanded, setExpanded] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const { data: session } = useSession()
   const menuRef = useRef(null)
   const [limit, setLimit] = useState(130)
   const router = useRouter()
-  const isOwner = session?.user?.id === post?.user?.id
+  // const isOwner = session?.user?.id === post?.userId 
   const [isLoggedIn, setIsLoggedIn] = useState(false)
   // const isLoggedIn = !!session?.user
+ 
   const { openLogin, openConfirm, openCreate } = useModal()
   
   const [following, setFollowing] = useState(isFollowing)
@@ -99,7 +100,7 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
 
     >
       <GlassCard
-        className=" p-4 sm:p-6 border   border-white/5 hover:scale-102 transition-all duration-300 overflow-hidden"
+        className=" px-2 py-4 sm:p-6 border   border-white/5 hover:scale-102 transition-all duration-300 overflow-hidden"
         hoverEffect={false}
       >
         <div className="flex flex-col gap-2">
@@ -109,7 +110,7 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
 
               {/* Name + Anonymous */}
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center px-2 gap-2">
                 {/* Avatar */}
                 <button disabled={post?.userHide} onClick={() => router.push(`/user/@${post?.user?.username}`)} className="flex-shrink-0 cursor-pointer">
                   <ReputationBadge
@@ -167,7 +168,7 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
                 <div className="absolute right-0 mt-2 w-44 rounded-xl bg-zinc-900 backdrop-blur-xl border border-white/10 shadow-xl p-1 z-50 animate-in fade-in zoom-in-95 duration-100">
 
                   {/* OWNER MENU */}
-                  {isOwner && (
+                  {post?.isOwner && (
                     <>
                       <button  onClick={() => openCreate({mode:"edit" ,postData:post,setposts:setPosts})} className="menu-item">Edit Post</button>
                       <button
@@ -188,7 +189,7 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
                   )}
 
                   {/* OTHER USER */}
-                  {!isOwner && isLoggedIn && (
+                  {!post?.isOwner && isLoggedIn && (
                     <>
                       <button onClick={() => router.push(`/user/@${post?.user?.username}`)} className="menu-item">View Profile</button>
                       {/* <button onClick={() => openConfirm({

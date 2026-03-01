@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/src/lib/auth"
 import { prisma } from "@/prisma/lib/prisma"
-
+import { sendPushToUser } from "@/src/lib/push/sendPushToUser"
 export async function POST(req, context) {
   try {
     const { postId } = await context.params
@@ -30,7 +30,12 @@ export async function POST(req, context) {
       return NextResponse.json({ error: "User not found" }, { status: 404 })
     }
 
+
     const result = await prisma.$transaction(async (tx) => {
+      let pushRecipientId= null;
+      const post = await tx.post.findUnique({
+        where: { id: postId }
+      })
       const existing = await tx.postReaction.findUnique({
         where: {
           userId_postId: {
@@ -39,6 +44,7 @@ export async function POST(req, context) {
           }
         }
       })
+      // If no existing reaction, create one
 
       if (!existing) {
         await tx.postReaction.create({
@@ -52,8 +58,36 @@ export async function POST(req, context) {
             dislikes: type === "DISLIKE" ? { increment: 1 } : undefined
           }
         })
-      }
+        // Create notification for post owner if it's a like and not liking own post
+        if (
+          type === "LIKE" &&
+          post.userId !== user.id
+        ) {
+          const alreadyNotified = await tx.notification.findFirst({
+            where: {
+              type: "LIKE_POST",
+              senderId: user.id,
+              receiverId: post.userId,
+              postId
+            }
+          })
 
+          if (!alreadyNotified) {
+            await tx.notification.create({
+              data: {
+                type: "LIKE_POST",
+                receiverId: post.userId,
+                senderId: user.id,
+                postId
+              }
+            })
+            pushRecipientId = post.userId;
+
+          }
+        }
+
+      }
+      //  If same reaction exists, remove it (toggle off)
       else if (existing.type === type) {
         await tx.postReaction.delete({
           where: { id: existing.id }
@@ -67,7 +101,7 @@ export async function POST(req, context) {
           }
         })
       }
-
+      // If different reaction exists, update it (switch reaction)
       else {
         await tx.postReaction.update({
           where: { id: existing.id },
@@ -85,8 +119,35 @@ export async function POST(req, context) {
               : { decrement: 1 }
           }
         })
-      }
+        // Create notification for post owner if it's a like and not liking own post
+        if (
+          type === "LIKE" &&
+          post.userId !== user.id
+        ) {
+          const alreadyNotified = await tx.notification.findFirst({
+            where: {
+              type: "LIKE_POST",
+              senderId: user.id,
+              receiverId: post.userId,
+              postId
+            }
+          })
 
+          if (!alreadyNotified) {
+            await tx.notification.create({
+              data: {
+                type: "LIKE_POST",
+                receiverId: post.userId,
+                senderId: user.id,
+                postId
+              }
+            })
+            pushRecipientId = post.userId;
+            
+          }
+        }
+      }
+      // Fetch updated post and reaction to return new counts and user reaction status
       const updatedPost = await tx.post.findUnique({
         where: { id: postId }
       })
@@ -98,17 +159,24 @@ export async function POST(req, context) {
             postId
           }
         }
-      })
+      });
+
 
       return {
         likes: updatedPost.likes,
         dislikes: updatedPost.dislikes,
-        userReaction: updatedReaction?.type || null
+        userReaction: updatedReaction?.type || null,
+         pushRecipientId
       }
     })
 
+    if (result.pushRecipientId) {
+      await sendPushToUser(result.pushRecipientId, {
+        title: "New Like!",
+        body: `someone liked your post!`
+      })
+    }
     return NextResponse.json(result)
-
   } catch (error) {
     console.error(error)
     return NextResponse.json({ error: "Server error" }, { status: 500 })
