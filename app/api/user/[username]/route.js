@@ -1,3 +1,4 @@
+import { prisma } from "@/prisma/lib/prisma"
 import { authOptions } from "@/src/lib/auth"
 import { getServerSession } from "next-auth"
 import { NextResponse } from "next/server"
