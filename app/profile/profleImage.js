@@ -1,41 +1,41 @@
-import { UserIcon } from "lucide-react";
-import { motion } from "framer-motion";
+"use client"
 
-export const ReputationRing = ({ score, imagesrc }) => {
-  const getColors = () => {
-    if (score > 80) return { border: "border-green-500", glow: "shadow-[0_0_20px_rgba(34,197,94,0.4)]", text: "text-green-500", label: "Trusted" };
-    if (score > 40) return { border: "border-yellow-500", glow: "shadow-[0_0_20px_rgba(250,204,21,0.4)]", text: "text-yellow-500", label: "Neutral" };
-    return { border: "border-red-500", glow: "shadow-[0_0_20px_rgba(239,68,68,0.4)]", text: "text-red-500", label: "Controversial" };
+import { UserIcon } from "lucide-react";
+
+export const ReputationRing = ({ score, size = "lg", imagesrc }) => {
+  const getColor = () => {
+    if (score > 80) return "border-green-500 shadow-[0_0_10px_rgba(34,197,94,0.3)]";
+    if (score > 40) return "border-yellow-500 shadow-[0_0_10px_rgba(250,204,21,0.3)]";
+    return "border-red-500 shadow-[0_0_10px_rgba(239,68,68,0.3)]";
   };
 
-  const colors = getColors();
- 
-  return (
-    <div className="relative group max-w-30 max-sm:mx-2 max-sm:mt-2  ">
-      <motion.div
-        transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-        className={`absolute -inset-1 rounded-full  opacity-30`}
-      />
-      <div
-        className={`relative rounded-full p-1 w-20 h-20 sm:w-30 sm:h-30 bg-[#0B0B12] ${colors.border} border-2 ${colors.glow} overflow-hidden`}
+  const sizes = {
+    sm: "w-8 h-8 border-[1.5px]",
+    md: "w-13 h-13 border-2",
+    lg: "w-16 h-16 border-2",
+    xl: "max-w-20 max-h-20 border-2",
+    xxl: "max-w-24 max-h-24 border-2"
+  };
 
-      >
+
+
+  return (
+    <div className={`relative rounded-full p-[2px] ${getColor()} ${sizes[size]} flex items-center justify-center bg-[#0B0B12]`}>
+      <div className="w-full h-full rounded-full overflow-hidden">
         {imagesrc ? (
           <img
             src={imagesrc}
             alt="Profile"
+           
             className="w-full h-full rounded-full object-cover"
           />
+
         ) : (
-          <div className="w-full h-full p-5 flex items-center justify-center text-zinc-500 text-sm">
-            <UserIcon className="w-full h-full" />
+          <div className="w-full h-full flex items-center justify-center text-zinc-500 text-sm">
+            <UserIcon className="w-6 h-6" />
           </div>
         )}
-
       </div>
-      {/* <div className={`absolute -bottom-2 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-[#0B0B12] border border-white/10 text-[10px] font-bold ${colors.text} whitespace-nowrap z-10 shadow-lg`}>
-        {colors.label}
-      </div> */}
     </div>
   );
 };

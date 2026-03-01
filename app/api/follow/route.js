@@ -45,12 +45,7 @@ export async function POST(req) {
       followingId: userId,
     },
   });
-  await prisma.follow.create({
-    data: {
-      followerId: currentUserId,
-      followingId: userId,
-    },
-  });
+  
 
   // 🔔 Create notification only once
   const alreadyNotified = await prisma.notification.findFirst({

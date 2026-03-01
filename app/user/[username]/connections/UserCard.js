@@ -17,7 +17,7 @@ export default function UserCard({ user, viewerId ,isFollowing ,setList}) {
     return (
         <div className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/5">
             <Link href={`/user/@${user.username}`} className="flex items-center gap-3">
-            <ReputationRing score={92} imagesrc={optimizedImage || null} size="sm" />
+            <ReputationRing score={92} imagesrc={optimizedImage || null} size="md" />
                 
                 <div>
                     <p className="text-white font-medium">

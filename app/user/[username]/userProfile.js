@@ -269,7 +269,7 @@ export default function UserProfile({ totalLikes }) {
               <div className="sm:px-4 sm:pb-8  flex flex-col px-2 py-2   gap-2 sm:gap-4 items-start sm:mt-5">
                 <div className='w-full  flex flex-col  gap-4 md:gap-6 self-start'>
                   <div className='flex gap-4 sm:gap-4 w-full '>
-                    <ReputationRing score={92} imagesrc={optimizedImage || null} />
+                    <ReputationRing score={92} imagesrc={optimizedImage || null} size="xxl" />
                     <div className=" w-full sm:mx-auto self-end md:self-center max-w-120 mx-0  flex justify-between gap-4 sm:gap-8 ">
                       <StatItem label="Total Likes" value={totalLikes || 0} colorClass="text-purple-400" />
                       <StatItem onClick={() => router.push(`/user/@${user?.username}/connections`)} label={followCount.followers > 1 ? "Followers" : "Follower"} value={followCount.followers || 0} colorClass="text-green-400" />

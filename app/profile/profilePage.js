@@ -296,7 +296,7 @@ export default function ProfilePage({ totalLikes }) {
               <div className="sm:px-4 sm:pb-8  flex flex-col px-2 py-2   gap-4 items-start sm:mt-5">
                 <div className='w-full  flex flex-col  gap-4 md:gap-6 self-start'>
                   <div className='flex gap-4  w-full '>
-                    <ReputationRing score={92} imagesrc={optimizedImage || null} />
+                    <ReputationRing score={92} imagesrc={optimizedImage || null} size="xxl" />
 
                     <div className=" w-full sm:mx-auto self-end md:self-center max-w-120 mx-0  flex justify-between gap-4 sm:gap-8 ">
                       <StatItem onClick={() => router.push(`/user/@${user?.username}/connections`)} label="likes" value={totalLikes || 0} colorClass="text-purple-400" />
