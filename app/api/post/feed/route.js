@@ -1,7 +1,5 @@
 import { prisma } from "@/prisma/lib/prisma"
 import { authOptions } from "@/src/lib/auth"
-import { getViewerFollowingIds } from "@/src/lib/follow"
-import { generateAnonymousIdentity } from "@/src/utils/anonymousIdentity"
 import { getServerSession } from "next-auth"
 import { NextResponse } from "next/server"
 
@@ -93,7 +91,8 @@ export async function GET(req) {
 
 
 
-
+  console.log("allposts",formatted);
+  
 
   return NextResponse.json({
     posts: formatted,

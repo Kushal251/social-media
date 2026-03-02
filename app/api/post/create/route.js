@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth"
 import { authOptions } from "@/src/lib/auth"
 import { prisma } from "@/prisma/lib/prisma"
 import { generateAnonymousIdentity } from "@/src/utils/anonymousIdentity"
+import formatPostForClient from "@/src/utils/formatPostForClient."
 
 
 export async function POST(req) {
