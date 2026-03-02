@@ -7,20 +7,23 @@ import { useSession } from 'next-auth/react'
 import { useModal } from '@/context/ModalContext'
 import axios from 'axios'
 
-export default function CommentCard({ comment:initCommmnet, handleReply, handleCommentreaction, mentionReply, reply = false, glow = false }) {
+export default function CommentCard({ comment: initComment, handleReply, handleCommentreaction, mentionReply, reply = false, glow = false }) {
     const router = useRouter()
     const { data: session } = useSession()
-    const [comment , setComment] = useState(initCommmnet)
+    const [comment, setComment] = useState(initComment)
     const [menuOpen, setMenuOpen] = useState(false)
     const [liked, setLiked] = useState(comment?.liked)
     const [likeCount, setLikeCount] = useState(comment?.likeCount || 0)
     const menuRef = useRef(null)
-    const isOwner = session?.user?.id === comment?.user?.id
-    const [isLoggedIn, setIsLoggedIn] = useState(false)
+    const isOwner = session?.user?.id === comment?.userId
+    const isLoggedIn = !!session?.user
     const { openLogin, openConfirm } = useModal()
+    const [deleteLoading, setDeleteLoading] = useState(false)
     useEffect(() => {
-        setIsLoggedIn(!!session?.user)
-    }, [session]);
+        setComment(initComment)
+        setLiked(initComment?.liked)
+        setLikeCount(initComment?.likeCount || 0)
+    }, [initComment])
     useEffect(() => {
         const handleClickOutside = (event) => {
             if (menuRef.current && !menuRef.current.contains(event.target)) {
@@ -42,38 +45,52 @@ export default function CommentCard({ comment:initCommmnet, handleReply, handleC
             document.removeEventListener("keydown", handleEsc)
         }
     }, [])
-  const handleDelete = (id) => {
-        console.log("click");
-        
+    const handleDelete = (id) => {
+       
+
         openConfirm({
             title: "Delete Comment",
             message: "Are you sure you want to delete this comment? This action cannot be undone.",
             onConfirm: async () => {
+                setDeleteLoading(true)
                 try {
                     await axios.delete(`/api/comment/${id}`, {
                         withCredentials: true,
                     })
                     // Optionally, you can add a callback here to remove the comment from the UI after deletion
-                     setComment(prev => ({ ...prev, deleted: true }))
+                    setComment(prev => ({ ...prev, deleted: true }))
                 } catch (err) {
                     console.error(err)
 
+                }finally {
+                    setDeleteLoading(false)
                 }
             }
         })
     }
 
     const handleLike = () => {
-        setLiked(prev => !prev)
-        setLikeCount(prev => prev + (liked ? -1 : 1))
-        handleCommentreaction(comment?.id)
+        const nextLiked = !liked
+        setLiked(nextLiked)
+        setLikeCount(prev => prev + (nextLiked ? 1 : -1))
+        handleCommentreaction(comment.id)
     }
-    const formattedContent = comment?.content.replace(
-        /@(\w+)/g,
-        '<span onclick="window.location.href=`/user/@$1`" class="text-purple-400 cursor-pointer font-medium">@$1</span>'
-    )
+    const renderContent = (text) =>
+        text.split(/(@\w+)/g).map((part, i) =>
+            part.startsWith("@") ? (
+                <span
+                    key={i}
+                    onClick={() => router.push(`/user/${part}`)}
+                    className="text-purple-400 cursor-pointer font-medium"
+                >
+                    {part}
+                </span>
+            ) : (
+                part
+            )
+        )
     return (
-        <div key={comment.id} className={` w-full space-y-1 ${comment?.deleted ? "hidden transition delay-90" : ""} ${glow ? "ring-2 p-2 ring-purple-500/50 rounded-lg" : ""}`}>
+        <div key={comment.id} className={` w-full space-y-1  ${deleteLoading ? "opacity-50 " : ""} ${comment?.deleted ? "hidden transition delay-90" : ""} ${glow ? "ring-2 p-2 ring-purple-500/50 rounded-lg" : ""}`}>
             <div className='flex justify-between gap-2'>
 
                 <div className="flex gap-2">
@@ -134,7 +151,7 @@ export default function CommentCard({ comment:initCommmnet, handleReply, handleC
                                 <>
                                     <button onClick={() => router.push(`/user/@${comment?.user?.username}`)} className="menu-item">View Profile</button>
                                     <button className="menu-item text-red-400">Report</button>
-                                  
+
                                     {/* <button className="menu-item">Copy Link</button> */}
                                 </>
                             )}
@@ -158,18 +175,12 @@ export default function CommentCard({ comment:initCommmnet, handleReply, handleC
 
             <div className=" flex justify-between p-2 w-full rounded text-sm text-zinc-200">
                 <div className="">
-                    <div className="text-sm text-zinc-200">
-
-                        {formattedContent?.split("\n").map((line, i) => (
-                            <p key={i} className="whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: line }} />
-                        ))}
+                    <div className="text-sm text-zinc-200 whitespace-pre-wrap break-word">
+                        {renderContent(comment?.content)}
                     </div>
                 </div>
-                <button onClick={() => {
-                    handleLike()
-                    handleCommentreaction(comment.id)
-                }
-                } className=" flex  items-center gap-2 ml-2  text-zinc-400 hover:text-zinc-200 active:scale-150 active:text-purple-600 transition">
+                <button onClick={() => isLoggedIn ? handleLike() : openLogin()}
+                    className=" flex  items-center gap-2 ml-2  text-zinc-400 hover:text-zinc-200 active:scale-150 active:text-purple-600 transition">
                     <Heart className="w-5 h-5" fill={liked ? "currentColor" : "none"} />
                     <span className="text-xs text-zinc-400">{likeCount}</span>
                 </button>

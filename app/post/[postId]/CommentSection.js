@@ -60,6 +60,7 @@ export default function CommentSection({ postId, initialComments }) {
               key={comment.id}
               comment={comment}
               setComments={setComments}
+              postId={postId}
             />
           ))
         }

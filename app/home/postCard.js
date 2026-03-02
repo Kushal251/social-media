@@ -20,15 +20,13 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing  }) => {
   const [limit, setLimit] = useState(130)
   const router = useRouter()
   // const isOwner = session?.user?.id === post?.userId 
-  const [isLoggedIn, setIsLoggedIn] = useState(false)
-  // const isLoggedIn = !!session?.user
+  
+  const isLoggedIn = !!session?.user
  
   const { openLogin, openConfirm, openCreate } = useModal()
   
   const [following, setFollowing] = useState(isFollowing)
-  useEffect(() => {
-    setIsLoggedIn(!!session?.user)
-  }, [session]);
+ 
 
 
 
@@ -125,7 +123,7 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing  }) => {
                       {post?.user?.name}
                     </button>
                     {/* follow button only for not followed  users  and annomous users can't be followed so no follow button for them  */}
-                    {!post?.userHide && post?.user?.id !== session?.user?.id && !isFollowing && (
+                    {!post?.userHide && post?.userId !== session?.user?.id && !isFollowing && (
                       <div className="max-w-40   scale-80 flex items-center gap-4  justify-center ">
                         <span className=" italic">•</span>
                         <FollowButton
@@ -288,7 +286,7 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing  }) => {
               {/* Comment */}
               < button onClick={() => router.push(`/post/${post.id}`)} className="flex items-center gap-1.5 text-sm text-[#dbdcdf] hover:text-blue-500 transition cursor-pointer" >
                 <MessageSquare className="w-4 h-4" />
-                <span>{post?.comments?.length || 0}</span>
+                <span>{post?._count?.comments || 0}</span>
               </button >
 
             </div >

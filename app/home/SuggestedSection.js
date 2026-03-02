@@ -1,7 +1,7 @@
 "use client"
 import { motion } from 'motion/react';
 import { GlassCard } from '../../components/landingPage/GlassCard';
-import { useEffect, useRef, useState } from 'react';
+import { use, useEffect, useRef, useState } from 'react';
 import { PostCard } from './postCard';
 import axios from 'axios';
 import { useSession } from 'next-auth/react';
@@ -9,15 +9,16 @@ import { SuggestedProfilesSection } from '../../components/recommendation/Sugges
 import { PostSkeleton } from '@/components/skeletons/PostSkeleton';
 // --- Page Component ---
 
-export default function SuggestedSection({ activeUsers }) {
+export default function SuggestedSection({ activeUsers,viewerFollowingIds }) {
   const [posts, setPosts] = useState([])
 
   const [loading, setLoading] = useState(false)
   const [page, setPage] = useState(0)
   const [hasMore, setHasMore] = useState(true)
   const loaderRef = useRef(null)
-  const [followingsIds, setFollowingIds] = useState([])
+  const followingsIds = useRef(viewerFollowingIds || [])
   const { data: session } = useSession()
+   
 
 
 
@@ -47,7 +48,7 @@ export default function SuggestedSection({ activeUsers }) {
       })
 
       setPage(prev => prev + 1)
-      setFollowingIds(data.viewerFollowingIds || [])
+     
 
     } catch (error) {
       console.error(error)
@@ -151,7 +152,7 @@ export default function SuggestedSection({ activeUsers }) {
         )}
         {posts.map((post) => {
 
-          const isFollowing = followingsIds.includes(post?.user?.id);
+          const isFollowing = followingsIds.current.includes(post?.user?.id);
           return (
             <PostCard key={post.id} post={post} handleReaction={handleReaction} setPosts={setPosts} isFollowing={isFollowing} />
           )

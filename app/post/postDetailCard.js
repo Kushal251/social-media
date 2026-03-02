@@ -18,7 +18,7 @@ import { useModal } from "@/context/ModalContext"
 import axios from "axios"
 import PostModal from "@/components/modals/postModel"
 
-export default function PostDetailCard({ post, comments }) {
+export default function PostDetailCard({ post }) {
   const { data: session } = useSession()
   const { openLogin, openConfirm } = useModal()
   const router = useRouter()
@@ -82,9 +82,9 @@ export default function PostDetailCard({ post, comments }) {
   return (
     <>
       <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
+        initial={{ opacity: 0, x: -20 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.2}}
       >
         <GlassCard
           className=" p-3 sm:p-6 border border-white/5 max-md:rounded-md hover:border-purple-500/20 transition-all duration-300"
@@ -254,7 +254,7 @@ export default function PostDetailCard({ post, comments }) {
                 {/* Comment count */}
                 <div className="flex items-center gap-1.5 text-zinc-500">
                   <MessageSquare className="w-5 h-5" />
-                  <span>{comments || 0}</span>
+                  <span>{post._count?.comments || 0}</span>
                 </div>
               </div>
 

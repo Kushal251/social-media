@@ -23,7 +23,7 @@ export default function UserFeed() {
     useEffect(() => {
         fetchFollowingsPosts()
     }, []);
-    console.log("followigs", posts);
+    
     const handleReaction = async (postId, type) => {
 
         setPosts(prev =>

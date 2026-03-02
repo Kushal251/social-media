@@ -36,6 +36,7 @@ export function generateAnonymousIdentity() {
   const avatar = `https://robohash.org/${username}?set=set4`
 
   return {
+    
     name,
     username,
     image: avatar,

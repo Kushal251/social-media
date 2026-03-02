@@ -2,7 +2,7 @@
 
 import { UserIcon } from "lucide-react";
 
-export const ReputationRing = ({ score, size = "lg", imagesrc }) => {
+export const ReputationRing = ({ score, size = "lg", imagesrc,className }) => {
   const getColor = () => {
     if (score > 80) return "border-green-500 shadow-[0_0_10px_rgba(34,197,94,0.3)]";
     if (score > 40) return "border-yellow-500 shadow-[0_0_10px_rgba(250,204,21,0.3)]";
@@ -20,7 +20,7 @@ export const ReputationRing = ({ score, size = "lg", imagesrc }) => {
 
 
   return (
-    <div className={`relative rounded-full p-[2px] ${getColor()} ${sizes[size]} flex items-center justify-center bg-[#0B0B12]`}>
+    <div className={`relative rounded-full sm:p-[3px] ${getColor()} ${sizes[size]} flex items-center hover:p-0 justify-center bg-[#0B0B12] transition-all duration-300 ${className}`}>
       <div className="w-full h-full rounded-full overflow-hidden">
         {imagesrc ? (
           <img

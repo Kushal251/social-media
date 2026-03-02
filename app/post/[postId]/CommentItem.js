@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation"
 import { ArrowBigLeft, Heart } from "lucide-react"
 import { useModal } from "@/context/ModalContext"
 import CommentCard from "./commentCard"
-export default function CommentItem({ comment, }) {
+export default function CommentItem({ comment,postId }) {
     const [isThreadView, setIsThreadView] = useState(false)
     const [replyContent, setReplyContent] = useState("")
     const { data: session } = useSession()
@@ -77,53 +77,10 @@ export default function CommentItem({ comment, }) {
             {/* Main Comment */}
             <CommentCard comment={comment}
                 handleReply={() => {
-                   router.push(`/post/${comment.postId}?thread=${comment.id}`)
+                   router.push(`/post/${postId}?thread=${comment.id}`)
                    
                 }} Content={comment.content} handleCommentreaction={handleCommentreaction} />
-            {/* Expanded Replies */}
-            {/* {isThreadView && (
-
-                <div className=" relative  mb-2  space-y-3 border-l-2 rounded-bl-2xl border-white/10 ">
-                    <div>
-                        <div className="p-3 mb-2 w-full z-10">
-
-                            <textarea
-                                value={replyContent}
-                                ref={textareaRef}
-                                onChange={(e) => setReplyContent(e.target.value)}
-                                maxLength={60}
-                                rows={replyContent.split("\n").length || 1}
-                                placeholder="Write a reply..."
-                                className="w-full bg-zinc-800 rounded p-2 text-sm text-zinc-200"
-                            />
-
-
-                            {replyContent.trim() && <button
-                                onClick={handleReply}
-                                className="mt-2 px-3 py-1 text-xs bg-purple-600 rounded"
-                            >
-                                Post Reply
-                            </button>}
-                        </div>
-                        {isThreadView && (
-                            <div className="sm:ml-4  w-full pl-2 sm:pl-4 pr-5 space-y-4 flex flex-col items-center  overflow-y-auto overflow-x-hidden">
-                                {replies.map(reply => {
-
-                                    return (
-                                        <CommentCard key={reply.id} comment={reply} handleReply={handleMentionReply} handleCommentreaction={handleCommentreaction} reply />
-                                    )
-                                })}
-
-                            </div>
-                        )}
-
-
-
-                    </div>
-
-                </div>
-            )} */}
-
+           
         </div >
     )
 }

@@ -11,13 +11,7 @@ export async function GET(req, context) {
 
         const session = await getServerSession(authOptions)
 
-        let viewerId = null
-        if (session?.user?.email) {
-            const viewer = await prisma.user.findUnique({
-                where: { email: session.user.email }
-            })
-            viewerId = viewer?.id
-        }
+        let viewerId = session?.user?.id || null
         const user = await prisma.user.findUnique({
             where: { username }
         })
@@ -30,15 +24,12 @@ export async function GET(req, context) {
             skip: page * 10,
             orderBy: { createdAt: "desc" },
             include: {
-                reactions: true,
-                comments: {
-                    select: {
-                        id: true
-                    }
+                reactions: viewerId ? { where: { userId: viewerId }, select: { type: true } } : false,
+                _count: {
+                    select: { comments: true }
                 },
                 user: {
                     select: {
-                        id: true,
                         name: true,
                         username: true,
                         image: true
@@ -53,7 +44,7 @@ export async function GET(req, context) {
             where: { userId: user.id, userHide: true }
         })
         const formatted = posts.map(post => {
-            const userReaction = post.reactions.find(r => r.userId === viewerId)?.type || null
+            const userReaction = post.reactions && post.reactions[0] ? post.reactions[0].type : null
             return {
                 ...post,
                 userReaction,

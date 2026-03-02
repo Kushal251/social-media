@@ -9,7 +9,7 @@ export async function GET(req) {
   const { searchParams } = new URL(req.url)
   const tenDaysAgo = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000)
   const page = parseInt(searchParams.get("page") || "0")
-  const take = 50
+  const take = 20
 
   const session = await getServerSession(authOptions)
 
@@ -25,47 +25,62 @@ export async function GET(req) {
     },
     orderBy: [
       { createdAt: "desc" },
-      { likes: "desc" }
+      { likes: "desc" },
+      { dislikes: "asc" },
     ],
-    include: {
-      reactions: userId ? { where: { userId } } : false,
-      comments: { select: { id: true } },
+    select: {
+      id: true,
+      content: true,
+      createdAt: true,
+      likes: true,
+      dislikes: true,
+      userHide: true,
+      anonName: true,
+      anonUsername: true,
+      anonImage: true,
+      userId: true,
       user: {
         select: {
-          id: true,
           name: true,
           username: true,
           image: true,
 
         }
-      }
-    }
+      },
+      _count: {
+        select: { comments: true }
+      },
+      reactions: userId
+        ? { where: { userId }, select: { type: true } }
+        : false
+    },
+
+
   })
-  const sortedPosts = posts.sort((a, b) => {
-    const now = Date.now()
+  // const sortedPosts = posts.sort((a, b) => {
+  //   const now = Date.now()
 
-    const aHours = (now - a.createdAt.getTime()) / 3600000
-    const bHours = (now - b.createdAt.getTime()) / 3600000
+  //   const aHours = (now - a.createdAt.getTime()) / 3600000
+  //   const bHours = (now - b.createdAt.getTime()) / 3600000
 
-    const aScore = (a.likes - (a.dislikes * 0.5)) / (1 + aHours)
-    const bScore = (b.likes - (b.dislikes * 0.5)) / (1 + bHours)
+  //   const aScore = (a.likes - (a.dislikes * 0.5)) / (1 + aHours)
+  //   const bScore = (b.likes - (b.dislikes * 0.5)) / (1 + bHours)
 
-    return bScore - aScore
-  })
-  const formatted = sortedPosts.map(post => {
+  //   return bScore - aScore
+  // })
+  const formatted = posts.map(post => {
     let userData = post.user
-
+    const isOwner = userId === post.userId;
     if (post.userHide) {
-      const anon = generateAnonymousIdentity(post.id)
+
       userData = {
-        id: `anon-${post.id}`,
-        name: anon.name,
-        username: anon.username,
-        image: anon.image
+        name: post.anonName,
+        username: post.anonUsername,
+        image: post.anonImage
       }
     }
 
-    const isOwner = session?.user?.id === post.userId;
+
     return {
       ...post,
       user: userData,
@@ -76,12 +91,12 @@ export async function GET(req) {
     }
   })
 
-  const viewerFollowingIds = await getViewerFollowingIds(userId);
-  
+
+
 
 
   return NextResponse.json({
     posts: formatted,
-    viewerFollowingIds
+
   })
 }

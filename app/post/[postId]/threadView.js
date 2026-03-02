@@ -8,7 +8,7 @@ import { ArrowBigLeft } from "lucide-react"
 import { useModal } from "@/context/ModalContext"
 import CommentCard from "./commentCard"
 
-export default function ThreadView({ parentComment,replies:initialReplies }) {
+export default function ThreadView({ parentComment,replies:initialReplies,postId }) {
   const { data: session } = useSession()
   const router = useRouter()
   const { openLogin } = useModal()
@@ -25,7 +25,7 @@ export default function ThreadView({ parentComment,replies:initialReplies }) {
     if (!replyContent.trim()) return
 
     const { data } = await axios.post("/api/comment/create", {
-      postId: parentComment.postId,
+      postId: postId,
       parentId: parentComment?.id,
       content: replyContent,
     })
@@ -51,7 +51,7 @@ export default function ThreadView({ parentComment,replies:initialReplies }) {
 
       {/* Back Button */}
       <button
-        onClick={() => router.push(`/post/${parentComment.postId}`)}
+        onClick={() => router.push(`/post/${postId}`)}
         className="flex items-center gap-2 text-purple-400 text-sm active:scale-95 transition duration-75"
       >
         <ArrowBigLeft className="w-4 h-4" />

@@ -1,149 +1,203 @@
-// app/post/[postId]/page.tsx
-
-import { notFound } from "next/navigation"
 import { prisma } from "@/prisma/lib/prisma"
-import CommentSection from "./CommentSection"
-import PostDetailCard from "../postDetailCard"
-import { getServerSession } from "next-auth"
 import { authOptions } from "@/src/lib/auth"
-import ThreadView from "./threadView"
-import { ChevronLeft } from "lucide-react"
-import { redirect } from "next/navigation"
 import Link from "next/link"
-import { generateAnonymousIdentity } from "@/src/utils/anonymousIdentity"
+import { ChevronLeft } from "lucide-react"
+import { notFound } from "next/navigation"
+import PostDetailCard from "../postDetailCard"
+import CommentSection from "./CommentSection"
+import ThreadView from "./threadView"
+import { getServerSession } from "next-auth"
+
 export default async function PostPage({ params, searchParams }) {
   const session = await getServerSession(authOptions)
-  let userId = session?.user?.id || null
-
+  const userId = session?.user?.id || null
   const resolvedParams = await params
   const postId = resolvedParams.postId
   const resolvedSearchParams = await searchParams
   const threadId = resolvedSearchParams?.thread ?? null
-  let formattedParentComment = null
-  let formattedreplies = []
-  let replies = []
+  
+  // 🔥 Run main queries in parallel
+  const [post, comments] = await Promise.all([
+    prisma.post.findUnique({
+      where: { id: postId },
+      select: {
+        id: true,
+        content: true,
+        createdAt: true,
+        likes: true,
+        dislikes: true,
+        userHide: true,
+        anonName: true,
+        anonUsername: true,
+        anonImage: true,
+        userId: true,
+        user: {
+          select: {
+            name: true,
+            username: true,
+            image: true,
+          },
+        },
+        _count: {
+          select: { comments: true }
+        },
+        reactions: userId
+          ? { where: { userId }, select: { type: true } }
+          : false,
+      },
+    }),
 
-  if (threadId) {
-    const parentComment = await prisma.comment.findUnique({
-      where: { id: threadId },
-      include: {
-        user: true,
-        reactions: userId ? { where: { userId } } : false,
+    prisma.comment.findMany({
+      where: {
+        postId,
+        parentId: null,
+      },
+      take: 20, // 🔥 LIMIT comments
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        content: true,
+        createdAt: true,
+        userId: true,
+        likeCount: true,
+        user: {
+          select: {
+            name: true,
+            username: true,
+            image: true,
+          },
+        },
         _count: {
           select: { replies: true }
-        }
+        },
+        reactions: userId
+          ? { where: { userId }, select: {  like : true } }
+          : false,
+
       },
+    }),
+  ])
 
-    })
-    formattedParentComment = {
-      ...parentComment,
-      liked: parentComment?.reactions && parentComment?.reactions[0]?.like
-    }
-    if (!parentComment) return notFound()
-
-    replies = await prisma.comment.findMany({
-      where: { parentId: threadId },
-      include: {
-        user: true,
-        reactions: userId ? { where: { userId } } : false,
-        _count: {
-          select: { replies: true }
-        }
-      },
-      orderBy: { createdAt: "desc" }
-    })
-    formattedreplies = replies.map(reply => ({
-      ...reply,
-      liked: reply.reactions && reply.reactions[0]?.like
-    }))
-
-
-
-
-  }
-    
-  const post = await prisma.post.findUnique({
-    where: { id: postId },
-    include: {
-      user: true,
-      reactions: userId
-        ? { where: { userId } }
-        : false,
-    }
-  })
   if (!post) return notFound()
-  
 
-  let safePost = post;
- 
-  
-   
-  if (post?.userHide) {
-    const anon = generateAnonymousIdentity(post.id);
-     const isOwner = session?.user?.id === post?.userId;
-    safePost = {
+  const isOwner = userId === post.userId
+
+  const safePost = post.userHide
+    ? {
       ...post,
       userId: undefined,
-      isOwner: isOwner,
+      isOwner,
       user: {
-        id: `anon-${post.id}`,
-        name: anon.name,
-        username: anon.username,
-        image: anon.image,
-      }
-    };
-  }else {
-    safePost = {
-      ...post,
-      isOwner: session?.user?.id === post.userId
+        name: post.anonName,
+        username: post.anonUsername,
+        image: post.anonImage,
+      },
+      
     }
-  } 
-
-
-
-
-
-  if (!post) return notFound()
-
-  const comments = await prisma.comment.findMany({
-    where: {
-      postId,
-      parentId: null
-    },
-    include: {
-      user: true,
-      reactions: userId ? { where: { userId } } : false,
-      _count: {
-        select: { replies: true }
-      }
-    },
-    orderBy: { createdAt: "desc" }
-  })
+    : {
+      ...post,
+      isOwner,
+      userReaction: post.reactions?.[0]?.type || null,
+      reactions: undefined,
+    }
 
   const formattedComments = comments.map(comment => ({
     ...comment,
-    liked: comment.reactions && comment.reactions[0]?.like
+    liked: comment.reactions?.[0]?.like || null,
+    reactions: undefined,
   }))
 
+  // 🔥 Thread logic lazy optimized
+  let formattedParentComment = null
+  let formattedReplies = []
+
+  if (threadId) {
+    const [parentComment, replies] = await Promise.all([
+      prisma.comment.findUnique({
+        where: { id: threadId },
+        select: {
+          id: true,
+          content: true,
+          createdAt: true,
+          userId: true,
+          likeCount: true,
+          user: {
+            select: {
+              name: true,
+              username: true,
+              image: true,
+            },
+          },
+          _count: { select: { replies: true } },
+          reactions: userId
+            ? { where: { userId }, select: { like: true } }
+            : false,
+        },
+      }),
+
+      prisma.comment.findMany({
+        where: { parentId: threadId },
+        orderBy: { createdAt: "desc" },
+        take: 20,
+        select: {
+          id: true,
+          content: true,
+          createdAt: true,
+          userId: true,
+          likeCount: true,
+          user: {
+            select: {
+              name: true,
+              username: true,
+              image: true,
+            },
+          },
+          _count: { select: { replies: true } },
+          reactions: userId
+            ? { where: { userId }, select: { like: true } }
+            : false,
+        },
+      }),
+    ])
+
+    if (!parentComment) return notFound()
+
+    formattedParentComment = {
+      ...parentComment,
+      liked: parentComment.reactions?.[0]?.like || null,
+      reactions: undefined,
+    }
+
+    formattedReplies = replies.map(reply => ({
+      ...reply,
+      liked: reply.reactions?.[0]?.like || null,
+      reactions: undefined,
+    }))
+  }
+  
+  
+
   return (
-    <div className="px-2  max-w-3xl mx-auto py-3 space-y-2">
-      <Link
-        href="/home"
-        className="flex text-sm items-center text-gray-400 active:text-purple-400 active:scale-95 transition duration-75"
-      >
+    <div className="px-2 max-w-3xl mx-auto py-3 space-y-2">
+      <Link href="/home" className="flex text-sm items-center text-gray-400">
         <ChevronLeft className="w-6 h-6" />
         Back to home
       </Link>
 
-      <PostDetailCard post={safePost} comments={comments?.length} />
+      <PostDetailCard post={safePost} />
+
       {threadId ? (
-        <ThreadView parentComment={formattedParentComment} replies={formattedreplies} />
-
+        <ThreadView
+          parentComment={formattedParentComment}
+          replies={formattedReplies}
+          postId={post.id}
+        />
       ) : (
-        <CommentSection postId={post.id} initialComments={formattedComments} />
+        <CommentSection
+          postId={post.id}
+          initialComments={formattedComments}
+        />
       )}
-
     </div>
   )
 }
-

@@ -7,11 +7,11 @@ import { getViewerFollowingIds } from '@/src/lib/follow'
 import UserFeed from './userFeed'
 async function Homepage() {
   const session = await getServerSession(authOptions)
-
+  const viewerFollowingIds = session?.user?.id ? await getViewerFollowingIds(session.user.id) : []
   let excludeIds = []
+  
   if (session?.user?.id) {
-    excludeIds = await getViewerFollowingIds(session.user.id) || []
-    excludeIds.push(session.user.id)
+    excludeIds = [...viewerFollowingIds, session.user.id]
   } else {
     excludeIds = []
   }
@@ -36,7 +36,7 @@ async function Homepage() {
 
              <UserFeed />
            
-            <SuggestedSection activeUsers={activeUsers} />
+            <SuggestedSection activeUsers={activeUsers} viewerFollowingIds={viewerFollowingIds} />
         
         </main>
       </div>

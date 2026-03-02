@@ -92,7 +92,9 @@ model Post {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   reactions PostReaction[]
   comments Comment[]
- 
+  anonName     String?
+  anonUsername String?
+  anonImage    String?
   likes     Int      @default(0)
   dislikes  Int      @default(0)
   userHide  Boolean  @default(false) 
@@ -135,6 +137,9 @@ model Comment {
   likeCount    Int @default(0)
  
 @@index([postId, parentId])
+@@index([postId])
+@@index([parentId])
+@@index([createdAt])
 }
 model CommentReaction {
   id        String   @id @default(cuid())

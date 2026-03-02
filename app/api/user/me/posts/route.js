@@ -36,15 +36,12 @@ export async function GET(req) {
                 skip: page * 10,
                 orderBy: { createdAt: "desc" },
                 include: {
-                    reactions: true,
-                    comments: {
-                        select: {
-                            id: true
-                        }
+                    reactions: userId ? { where: { userId }, select: { type: true } } : false,
+                    _count: {
+                        select: { comments: true }
                     },
                     user: {
                         select: {
-                            id: true,
                             name: true,
                             username: true,
                             image: true
@@ -56,26 +53,27 @@ export async function GET(req) {
                 where: whereCondition
             })
         ])
+        
         const formatted = posts.map(post => {
             let userData = post.user
             const isOwner = session?.user?.id === post.userId;
-            const userReaction =
-                post.reactions.find(r => r.userId === userId)?.type || null
-
+            const userReaction = post.reactions && post.reactions[0] ? post.reactions[0].type : null
+            let sefepost = post 
             if (post.userHide) {
-               
-                const anon = generateAnonymousIdentity(post.id)
                 userData = {
-                    id: `anon-${post.id}`,
-                    name: anon.name,
-                    username: anon.username,
-                    image: anon.image
+                    name: post.anonName,
+                    username: post.anonUsername,
+                    image: post.anonImage
+                }
+                sefepost = {
+                    ...post,
+                    userId: undefined,
                 }
             }
 
 
             return {
-                ...post,
+                ...sefepost,
                 isOwner: isOwner,
                 user: userData,
                 userReaction,

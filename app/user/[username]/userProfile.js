@@ -41,6 +41,7 @@ export default function UserProfile({ totalLikes }) {
   const { data: session } = useSession()
   const [userLoading, setUserLoading] = useState(true);
   const [totalPosts, setTotalPosts] = useState(0);
+  const totalanonymousPosts = useRef(0);
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(0)
   const [postLoading, setPostLoading] = useState(false)
@@ -122,6 +123,7 @@ export default function UserProfile({ totalLikes }) {
         setHasMore(false)
       }
       setTotalPosts(data.totalPosts)
+      totalanonymousPosts.current = data.totalanonymousPosts
 
 
 
@@ -269,7 +271,7 @@ export default function UserProfile({ totalLikes }) {
               <div className="sm:px-4 sm:pb-8  flex flex-col px-2 py-2   gap-2 sm:gap-4 items-start sm:mt-5">
                 <div className='w-full  flex flex-col  gap-4 md:gap-6 self-start'>
                   <div className='flex gap-4 sm:gap-4 w-full '>
-                    <ReputationRing score={92} imagesrc={optimizedImage || null} size="xxl" />
+                    <ReputationRing score={92} imagesrc={optimizedImage || null} size="xxl" className={' mt-4 sm:mt-2 ml-2'} />
                     <div className=" w-full sm:mx-auto self-end md:self-center max-w-120 mx-0  flex justify-between gap-4 sm:gap-8 ">
                       <StatItem label="Total Likes" value={totalLikes || 0} colorClass="text-purple-400" />
                       <StatItem onClick={() => router.push(`/user/@${user?.username}/connections`)} label={followCount.followers > 1 ? "Followers" : "Follower"} value={followCount.followers || 0} colorClass="text-green-400" />
@@ -309,9 +311,9 @@ export default function UserProfile({ totalLikes }) {
                 <div className="flex w-full flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className=" w-full flex items-center self-start gap-3 ">
                     <FollowButton username={user?.username} following={isFollowing} isFollowing={user?.isFollowing} setFollowing={setIsFollowing} setFollowCount={setFollowCount} style />
-                    <button className="p-2 rounded-full bg-white/5 border border-white/5 text-zinc-400 hover:text-white transition-all"><Star className="w-5 h-5" /></button>
+                    {/* <button className="p-2 rounded-full bg-white/5 border border-white/5 text-zinc-400 hover:text-white transition-all"><Star className="w-5 h-5" /></button> */}
                     {/* <button className="p-2 rounded-full bg-white/5 border border-white/5 text-zinc-400 hover:text-white transition-all"><MessageSquare className="w-5 h-5" /></button> */}
-                    <button className="p-2 rounded-full bg-white/5 border border-white/5 text-zinc-400 hover:text-red-500 transition-all"><Flag className="w-5 h-5" /></button>
+                    {/* <button className="p-2 rounded-full bg-white/5 border border-white/5 text-zinc-400 hover:text-red-500 transition-all"><Flag className="w-5 h-5" /></button> */}
                   </div>
                 </div>
 
@@ -348,10 +350,10 @@ export default function UserProfile({ totalLikes }) {
           <div className="space-y-4">
             {activeTab === 'Posts' && (
               <div className="space-y-4 flex flex-col w-full px-2 sm:px-4  mx-auto ">
-                <div className="flex items-center justify-end gap-2 text-zinc-500">
-                  {/* <span className='text-sm text-zinc-300 px-2 py-1 font-semibold rounded-full bg-purple-700 font-medium'>
-                    {console.log(totalanonymousPosts)} Hidden Posts 
-                  </span> */}
+                <div className="flex items-center justify-between gap-2 text-zinc-500">
+                  <span className='text-sm text-zinc-300 px-2 py-1 font-semibold rounded-full bg-purple-700 font-medium'>
+                    {totalanonymousPosts.current} Hidden Posts 
+                  </span>
                   <span className="text-sm text-zinc-500 font-medium">
                     Total {totalPosts} {totalPosts === 1 ? "Post" : "Posts"}
                   </span>
