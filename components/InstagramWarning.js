@@ -9,17 +9,15 @@ export default function InstagramWarning() {
     const ua = navigator.userAgent || ""
 
     if (ua.includes("Instagram")) {
-      const dismissed = sessionStorage.getItem("insta-warning")
-      if (!dismissed) {
+    //   const dismissed = sessionStorage.getItem("insta-warning")
         setShow(true)
-      }
     }
   }, [])
 
-  const closeModal = () => {
-    sessionStorage.setItem("insta-warning", "1")
-    setShow(false)
-  }
+      const closeModal = () => {
+        // sessionStorage.setItem("insta-warning", "1")
+        setShow(false)
+      }
 
   if (!show) return null
 
