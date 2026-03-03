@@ -4,7 +4,7 @@ import Sessionwrapper from "@/components/Sessionwrapper";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { ModalProvider } from "@/context/ModalContext";
-import EnablePush from "@/components/EnablePush";
+import InstagramWarning from "@/components/InstagramWarning";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -34,6 +34,7 @@ export default function RootLayout({ children }) {
          
           <ModalProvider>
               <Navbar />
+              <InstagramWarning />
                 {children} 
               <Footer />
           </ModalProvider>
