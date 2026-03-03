@@ -52,6 +52,7 @@ export const Hero = () => {
                   />
                 </div>
               ))}
+              <div className=" rounded-full border-2 border-[#0B0B12] px-2 bg-zinc-800 flex items-center justify-center text-xs text-white font-bold">Speak anonymously. Stay unseen.</div> 
             </div>
             {/* <div className="text-sm">
               <span className="text-white font-bold">12</span>
