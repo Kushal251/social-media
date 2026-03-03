@@ -5,16 +5,29 @@ import { signIn, useSession } from "next-auth/react"
 import { X } from "lucide-react"
 import LoginBtn from "./login-btn"
 import { useRouter } from "next/navigation"
+import { useEffect } from "react"
 
 export default function LoginModal({ isOpen, onClose }) {
   const router = useRouter()
   const { data: session } = useSession();
   const isLoggedIn = !!session?.user?.id;
- 
+     const [show, setShow] = useState(false)
+    
+ useEffect(() => {
+        const ua = navigator.userAgent || ""
+    
+        if (ua.includes("Instagram")) {
+        //   const dismissed = sessionStorage.getItem("insta-warning")
+            setShow(true)
+        }
+      }, [])
 
   return (
     <AnimatePresence>
-      {isOpen && (
+      {show && (
+        <InstagramWarning />
+      )}
+      {isOpen && !show && (
         <>
           {/* Backdrop */}
           <div
