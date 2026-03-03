@@ -89,9 +89,6 @@ export async function GET(req) {
     }
   })
 
-
-
-  console.log("allposts",formatted);
   
 
   return NextResponse.json({

@@ -29,7 +29,7 @@ export async function getWeeklyActiveUsers(limit = 10, excludeIds = []) {
     take: limit,
   })
   
-   console.log("active users:", users);
+  
     
   
 
