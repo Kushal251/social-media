@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 
-export default function InstagramWarning() {
+export default function InstagramWarning({onClose}) {
   const [show, setShow] = useState(false)
 
   useEffect(() => {
@@ -17,6 +17,11 @@ export default function InstagramWarning() {
       const closeModal = () => {
         // sessionStorage.setItem("insta-warning", "1")
         setShow(false)
+        // if onclo is a function, call it
+        if (typeof onClose === "function") {
+          onClose()
+        }
+        
       }
 
   if (!show) return null

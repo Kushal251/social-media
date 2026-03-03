@@ -26,7 +26,7 @@ export default function LoginModal({ isOpen, onClose }) {
   return (
     <AnimatePresence>
       {show && (
-        <InstagramWarning />
+        <InstagramWarning onClose={onClose} />
       )}
       {isOpen && !show && (
         <>
