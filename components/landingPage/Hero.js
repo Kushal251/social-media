@@ -36,9 +36,7 @@ export const Hero = () => {
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4">
-            <button className="px-4 py-2 bg-purple-600 text-white font-bold rounded-2xl shadow-[0_20px_40px_-15px_rgba(124,58,237,0.5)] hover:bg-purple-500 hover:scale-[1.02] transition-all duration-300  active:scale-95">
-              Get Started Now
-            </button>
+          
             <button onClick={()=> router.push("/home")} className="px-4 py-2 bg-white/5 text-white font-bold rounded-2xl border border-white/10 hover:bg-white/10 transition-all  active:scale-95">
               Explore Global Feed
             </button>
@@ -49,16 +47,16 @@ export const Hero = () => {
               {[1, 2, 3, 4].map((i) => (
                 <div key={i} className="w-7 h-7 rounded-full border-2 border-[#0B0B12] bg-zinc-800 overflow-hidden">
                   <img
-                    src={`https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&auto=format&fit=crop`} 
+                    src={`https://robohash.org/DarkSoul216?set=set${i}&size=40x40&bgset=bg${(i % 2) + 1}`} 
                     alt="User" 
                   />
                 </div>
               ))}
             </div>
-            <div className="text-sm">
-              <span className="text-white font-bold">12k+</span>
+            {/* <div className="text-sm">
+              <span className="text-white font-bold">12</span>
               <span className="text-zinc-500 ml-1">users joined this week</span>
-            </div>
+            </div> */}
           </div>
         </motion.div>
 

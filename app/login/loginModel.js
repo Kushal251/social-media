@@ -5,7 +5,8 @@ import { signIn, useSession } from "next-auth/react"
 import { X } from "lucide-react"
 import LoginBtn from "./login-btn"
 import { useRouter } from "next/navigation"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
+import InstagramWarning from "@/components/InstagramWarning"
 
 export default function LoginModal({ isOpen, onClose }) {
   const router = useRouter()
