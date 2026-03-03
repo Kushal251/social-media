@@ -32,6 +32,7 @@ export const ModalProvider = ({ children }) => {
     })
   const closeModal = () => {
     setModal(null)
+    if (loginOpen) setLoginOpen(false)
 
   }
   useEffect(() => {
