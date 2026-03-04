@@ -281,16 +281,16 @@ export default function UserProfile({ totalLikes }) {
                     </div>
                   </div>
 
-                  <div className='flex flex-col max-sm:px-2'>
+                  <div className='flex flex max-sm:px-2'>
                     <div>
                       <h1 className=" text-lg sm:text-3xl font-semibold sm:font-bold text-white flex items-center gap-0">
                         {user?.name}
-                        <BearBadge/>
+                       
                         {/* <ShieldCheck className="w-5 h-5 text-purple-500" /> */}
                       </h1>
                       <p className="text-zinc-500 text-[10px] sm:text-[15px] font-medium">@{user?.username}</p>
                     </div>
-
+                      <BearBadge/>
 
                   </div>
 
@@ -298,7 +298,7 @@ export default function UserProfile({ totalLikes }) {
 
 
 
-                <div className="flex-1 flex flex-col gap-6">
+                <div className="flex-1 flex flex-col gap-6 pl-2 sm:pl-4 max-sm:pr-2">
                   <div className=" space-y-4">
                     <p className="text-zinc-200 text-sm sm:text-base font-medium whitespace-pre-line leading-relaxed">
                       {user?.bio || "write something about yourself..."}

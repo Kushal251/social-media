@@ -1,6 +1,14 @@
 import { prisma } from "@/prisma/lib/prisma";
 
-export default async function getTotalLikes(userId) {
+export default async function getTotalLikes(username) {
+  const user = await prisma.user.findUnique({
+    where: { username },
+  });
+
+  if (!user) {
+    throw new Error("User not found");
+  }
+  const userId = user.id;
   const postLikes = await prisma.post.aggregate({
     where: { userId },
     _sum: {
