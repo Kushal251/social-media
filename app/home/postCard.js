@@ -231,7 +231,7 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
           {/* Post Content */}
           <div className="max-w-2xl md:pl-12 space-y-1">
             <p
-              className={`${!expanded ? "line-clamp-6" : ""}  text-zinc-200 text-sm sm:text-base font-bold whitespace-pre-line leading-relaxed break-words`}
+              className={`${!expanded ? "line-clamp-6" : ""}  text-zinc-200 text-lg font-bold whitespace-pre-line leading-relaxed break-words`}
             >
               {displayText}
               {isLong && !expanded && "... "}
