@@ -1,5 +1,6 @@
 "use client"
 
+
 import { UserIcon } from "lucide-react";
 
 export const ReputationRing = ({ score, size = "lg", imagesrc,className }) => {
@@ -10,7 +11,7 @@ export const ReputationRing = ({ score, size = "lg", imagesrc,className }) => {
   };
 
   const sizes = {
-    sm: "w-8 h-8 border-[1.5px]",
+    sm: "w-11 h-11 border-[1.5px]",
     md: "w-13 h-13 border-2",
     lg: "w-16 h-16 border-2",
     xl: "max-w-20 max-h-20 border-2",
@@ -30,11 +31,13 @@ export const ReputationRing = ({ score, size = "lg", imagesrc,className }) => {
             className="w-full h-full rounded-full object-cover"
           />
 
+
         ) : (
           <div className="w-full h-full flex items-center justify-center text-zinc-500 text-sm">
             <UserIcon className="w-6 h-6" />
           </div>
         )}
+       
       </div>
     </div>
   );

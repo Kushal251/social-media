@@ -13,6 +13,9 @@ export default function PostModal({ mode = "create", post, onClose, setposts }) 
   const [loading, setLoading] = useState(false)
   const [content, setContent] = useState(post?.content || "")
   const [anonymous, setAnonymous] = useState(post?.userHide || false)
+  const [showCollege, setShowCollege] = useState(false)
+  const [showBranch, setShowBranch] = useState(false)
+  const [showYear, setShowYear] = useState(false)
   const [showLimitModal, setShowLimitModal] = useState(false)
   const router = useRouter()
   const { data: session } = useSession()
@@ -42,6 +45,9 @@ export default function PostModal({ mode = "create", post, onClose, setposts }) 
         await axios.put(`/api/post/${post.id}/edit`, {
           content,
           anonymous,
+          showCollege,
+          showBranch,
+          showYear
         })
         if (setposts) {
           setposts(prev => prev.map(p => p.id === post.id ? { ...p, content, userHide: anonymous } : p))
@@ -52,6 +58,9 @@ export default function PostModal({ mode = "create", post, onClose, setposts }) 
         await axios.post("/api/post/create", {
           content,
           anonymous,
+          showCollege,
+          showBranch,
+          showYear
         })
       }
 
@@ -96,48 +105,101 @@ export default function PostModal({ mode = "create", post, onClose, setposts }) 
         </div>
 
         {/* Textarea */}
-        <textarea
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          maxLength={280}
-          rows={5}
-          placeholder="Speak freely... no one sees the shadows 👁️"
-          className="w-full bg-[#0B0B12] border border-white/10 rounded-xl p-4 text-white resize-none focus:outline-none focus:ring-2 focus:ring-purple-600"
-        />
+        <div className="flex flex-col items-center justify-end mt-4">
+          <textarea
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            maxLength={280}
+            rows={5}
+            placeholder="Speak freely... no one sees the shadows 👁️"
+            className="w-full  bg-[#0B0B12]border border-white/10 rounded-xl p-4  text-white resize-none placeholder:text-zinc-500focus:outline-none focus:ring-2  focus:ring-purple-600/40"
+          />
+          <div className="flex self-end mt-2">
+            <span className={`text-xs ${content.length > 250 ? "text-yellow-400" : "text-zinc-500"}`}>
+              {content.length}/280
+            </span>
+          </div>
+        </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between mt-4">
 
-          {/* Anonymous toggle */}
-          <div className="flex items-center justify-between mt-4">
 
-            <div className="flex items-center gap-3">
+        {/* Anonymous toggle */}
+        <div className="flex flex-col justify-center mt-4">
 
-              <span className={`text-sm font-medium transition ${anonymous ? "text-purple-400" : "text-zinc-400"}`}>
-                {anonymous ? "Be Safe" : "Safe Mode"}
-              </span>
+          <div className="flex items-center justify-between mt-4 border border-white/5 rounded-xl p-3 bg-white/5">
+
+            <div>
+              <p className="text-sm text-white font-medium">
+                Safe Mode
+              </p>
+              <p className="text-xs text-zinc-400">
+                Hide your identity on this post
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setAnonymous(!anonymous)}
+              className={`relative w-11 h-6 rounded-full transition ${anonymous ? "bg-purple-600" : "bg-zinc-700"
+                }`}
+            >
+              <span
+                className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition ${anonymous ? "translate-x-5" : ""
+                  }`}
+              />
+            </button>
+
+          </div>
+
+          <div className="mt-4 border border-white/5 rounded-xl p-4 bg-white/5 space-y-3">
+
+            <div>
+              <p className="text-sm text-white font-medium">
+                Academic Context
+              </p>
+              <p className="text-xs text-zinc-400">
+                Show optional academic info on this post
+              </p>
+            </div>
+
+            <div className="flex gap-3 flex-wrap">
 
               <button
-                type="button"
-                onClick={() => setAnonymous(!anonymous)}
-                className={`relative w-12 h-6 rounded-full transition-all duration-300 ${anonymous ? "bg-purple-600" : "bg-zinc-700"
-                  }`}
+                onClick={() => setShowCollege(!showCollege)}
+                className={`px-3 py-1 text-xs rounded-full border transition
+                ${showCollege ? "bg-purple-600/20 border-purple-500 text-purple-300" : "border-white/10 text-zinc-400"}`}
               >
-                <span
-                  className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-transform duration-300 ${anonymous ? "translate-x-6" : ""
-                    }`}
-                />
+                College
+              </button>
+
+              <button
+                onClick={() => setShowBranch(!showBranch)}
+                className={`px-3 py-1 text-xs rounded-full border transition
+                  ${showBranch ? "bg-purple-600/20 border-purple-500 text-purple-300" : "border-white/10 text-zinc-400"}`}
+              >
+                Branch
+              </button>
+
+              <button
+                onClick={() => setShowYear(!showYear)}
+                className={`px-3 py-1 text-xs rounded-full border transition
+                 ${showYear ? "bg-purple-600/20 border-purple-500 text-purple-300" : "border-white/10 text-zinc-400"}`}
+              >
+                Year
               </button>
 
             </div>
+
           </div>
-
-
-          {/* Character counter */}
-          <span className={`text-xs ${content.length > 250 ? "text-yellow-400" : "text-zinc-500"}`}>
-            {content.length}/280
-          </span>
         </div>
+
+
+
+
+
+
+
 
         {/* Button */}
         <button

@@ -12,7 +12,8 @@ import { useModal } from "@/context/ModalContext"
 import axios from "axios"
 import PostModal from "@/components/modals/postModel"
 import { FollowButton } from "../user/followBtn"
-export const PostCard = ({ post, handleReaction, setPosts, isFollowing  }) => {
+import Badge from "@/components/ui/Badge"
+export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
   const [expanded, setExpanded] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const { data: session } = useSession()
@@ -20,13 +21,13 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing  }) => {
   const [limit, setLimit] = useState(130)
   const router = useRouter()
   // const isOwner = session?.user?.id === post?.userId 
-  
+
   const isLoggedIn = !!session?.user
- 
+
   const { openLogin, openConfirm, openCreate } = useModal()
-  
+
   const [following, setFollowing] = useState(isFollowing)
- 
+
 
 
 
@@ -113,7 +114,7 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing  }) => {
                 <button disabled={post?.userHide} onClick={() => router.push(`/user/@${post?.user?.username}`)} className="flex-shrink-0 cursor-pointer">
                   <ReputationBadge
                     score={post?.reputation || 100}
-                    size="md"
+                    size="sm"
                     imagesrc={post?.user?.image}
                   />
                 </button>
@@ -125,13 +126,13 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing  }) => {
                     {/* follow button only for not followed  users  and annomous users can't be followed so no follow button for them  */}
                     {!post?.userHide && post?.userId !== session?.user?.id && !isFollowing && (
                       <div className="max-w-40   scale-80 flex items-center gap-4  justify-center ">
-                        <span className=" italic">•</span>
+                        <span className=" italic text-zinc-400">•</span>
                         <FollowButton
                           username={post?.user?.username}
                           isFollowing={isFollowing}
                           setFollowing={setFollowing}
                           following={following}
-                          style
+
                         />
                       </div>
                     )}
@@ -141,9 +142,10 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing  }) => {
                         Anonymous
                       </span>
                     )}
+
                   </div>
                   {/* Meta */}
-                  <span className="text-[10px] cursor-context-menu sm:text-xs font-light  text-[#676869] sm:mt-0.5">
+                  <span className="text-[10px] cursor-context-menu sm:text-xs font-light  text-[#676869] sm:mt-0.3">
                     @{post?.user?.username || "unknown"} • posted {formatPostTime(post.createdAt)}
                   </span>
                 </div>
@@ -168,7 +170,7 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing  }) => {
                   {/* OWNER MENU */}
                   {post?.isOwner && (
                     <>
-                      <button  onClick={() => openCreate({mode:"edit" ,postData:post,setposts:setPosts})} className="menu-item">Edit Post</button>
+                      <button onClick={() => openCreate({ mode: "edit", postData: post, setposts: setPosts })} className="menu-item">Edit Post</button>
                       <button
                         onClick={() =>
                           openConfirm({
@@ -197,11 +199,11 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing  }) => {
                       })} className="menu-item">
                         {following ? "Unfollow" : "Follow"}
                       </button> */}
-                              <button onClick={()=>openConfirm({
-                                title: "Report User",
-                                message:"Are you sure you want to report this user?",
-                                onConfirm: () => (alert("User reported"))
-                              })} className="menu-item text-red-400">Report</button>
+                      <button onClick={() => openConfirm({
+                        title: "Report User",
+                        message: "Are you sure you want to report this user?",
+                        onConfirm: () => (alert("User reported"))
+                      })} className="menu-item text-red-400">Report</button>
                       {/* <button className="menu-item text-red-400">Block</button> */}
                       {/* <button className="menu-item">Copy Link</button> */}
                     </>
@@ -281,6 +283,8 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing  }) => {
                   />
                   {/* <span>{post?.dislikes}</span> */}
                 </button >
+
+
               </div>
 
               {/* Comment */}
@@ -288,6 +292,27 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing  }) => {
                 <MessageSquare className="w-4 h-4" />
                 <span>{post?._count?.comments || 0}</span>
               </button >
+              <div className="flex gap-2  flex-wrap">
+
+                {post.showBranch && post.user?.branch && (
+                  <Badge color="purple">
+                    {post?.user?.branch}
+                  </Badge>
+                )}
+
+                {post.showYear && post.user?.year && (
+                  <Badge color="blue">
+                    {post?.user?.year} Year
+                  </Badge>
+                )}
+
+                {post.showCollege && post.user?.college && (
+                  <Badge color="emerald">
+                    {post?.user?.college}
+                  </Badge>
+                )}
+
+              </div>
 
             </div >
             {/* Report */}
@@ -297,7 +322,7 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing  }) => {
         </div>
 
       </GlassCard>
-    
+
     </motion.div >
   )
 }

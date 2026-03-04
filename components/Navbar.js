@@ -106,9 +106,9 @@ export const Navbar = () => {
           <button onClick={()=> router.push('/home')} className="flex  cursor-pointer items-center gap-2 active:scale-98 transition">
             <div className=" rounded-lg hidden sm:block">
               <img
-                src="https://res.cloudinary.com/dsb5aq7d2/image/upload/v1772290042/favicon_qfrjkc.png"
+                src="https://res.cloudinary.com/dsb5aq7d2/image/upload/v1772607684/logo_besyea.png"
                 alt="Logo"
-                className="w-10 h-10"
+                className="w-10 h-10 rounded-lg"
               />
             </div>
             <span  className="text-[16px] sm:text-lg font-bold font-mono text-white">

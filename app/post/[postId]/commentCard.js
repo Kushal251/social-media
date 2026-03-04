@@ -105,8 +105,8 @@ export default function CommentCard({ comment: initComment, handleReply, handleC
                     <div className="flex flex-col justify-center">
                         {!reply && (
                             <div className="flex items-center gap-2">
-                                <button disabled={comment?.userHide} className="text-sm font-semibold text-zinc-100 hover:text-purple-400 transition cursor-pointer">
-                                    {comment?.user?.name}
+                                <button disabled={comment?.userHide} className="text-sm  text-zinc-300 hover:text-purple-400 transition cursor-pointer">
+                                    {comment?.user?.name || `@${comment?.user?.username}` || "unknown"}
                                 </button>
                             </div>
                         )}
@@ -114,7 +114,7 @@ export default function CommentCard({ comment: initComment, handleReply, handleC
 
                         {/* Meta */}
                         <span className=" cursor-context-menu text-xs font-light  text-zinc-500 sm:mt-0.5">
-                            @{comment?.user?.username || "unknown"} • {formatPostTime(comment?.createdAt)}
+                           {formatPostTime(comment?.createdAt)}
                         </span>
                     </div>
                 </div>

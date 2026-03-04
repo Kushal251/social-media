@@ -10,7 +10,7 @@ import { GlassCard } from '@/components/landingPage/GlassCard';
 import Image from 'next/image';
 import { useState, useEffect, use, useRef } from 'react';
 import Link from 'next/link';
-import EditProfileModal from './editProfile';
+import EditProfileModal from './edit/editProfile';
 import axios from "axios"
 import { useSession } from 'next-auth/react';
 import { useRouter } from "next/navigation"
@@ -21,6 +21,7 @@ import { useModal } from '@/context/ModalContext';
 import { PostSkeleton } from '@/components/skeletons/PostSkeleton';
 import { ProfileHeaderSkeleton } from '@/components/skeletons/ProfileHeaderSkeleton';
 import { EmptyFeedCard } from '@/components/profile/EmptyFeedCard';
+import BearBadge from '@/components/bedges/BearBadge';
 
 // --- Sub-components ---
 
@@ -137,7 +138,7 @@ export default function ProfilePage({ totalLikes }) {
     try {
 
       const res = await axios.get("/api/user/me")
-      console.log(res);
+      
       if (res.status !== 200) {
 
         throw new Error("Failed to fetch user data")
@@ -308,8 +309,8 @@ export default function ProfilePage({ totalLikes }) {
 
                   <div className='flex flex-col max-sm:px-2'>
                     <div>
-                      <h1 className=" text-lg sm:text-3xl font-semibold sm:font-bold text-white flex items-center gap-2">
-                        {user?.name || "Alex Rivers"}
+                      <h1 className=" text-lg sm:text-3xl font-semibold sm:font-bold text-white flex items-center gap-0">
+                        {user?.name}<BearBadge/>
                         {/* <ShieldCheck className="w-5 h-5 text-purple-500" /> */}
                       </h1>
                       <p className="text-zinc-500 text-[10px] sm:text-[15px] font-medium">@{user?.username || "alex_rivers"}</p>
@@ -337,7 +338,7 @@ export default function ProfilePage({ totalLikes }) {
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className=" w-full flex items-center self-start gap-3 ">
                       <button
-                        onClick={() => setOpen(true)}
+                        onClick={()=>router.push("/profile/edit")}
                         className={`px-6 w-full py-2 rounded-md sm:rounded-full text-sm  font-bold transition-all 
                         bg-gray-300 text-zinc-900 border border-white/5 active:scale-95
                       `}
@@ -450,8 +451,6 @@ export default function ProfilePage({ totalLikes }) {
         {/* Right Sidebar */}
 
       </div >
-      {open && <EditProfileModal onClose={() => setOpen(false)} user={user} image={optimizedImage} onSuccess={fetchUser} />}
-
     </div >
   );
 };

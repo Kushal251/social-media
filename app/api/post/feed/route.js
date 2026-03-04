@@ -37,11 +37,17 @@ export async function GET(req) {
       anonUsername: true,
       anonImage: true,
       userId: true,
+      showCollege: true,
+      showBranch: true,
+      showYear: true,
       user: {
         select: {
           name: true,
           username: true,
           image: true,
+          college: true,
+          branch: true,
+          year: true
 
         }
       },
@@ -74,7 +80,10 @@ export async function GET(req) {
       userData = {
         name: post.anonName,
         username: post.anonUsername,
-        image: post.anonImage
+        image: post.anonImage,
+        college: post.showCollege ? post.user.college : null,
+        branch: post.showBranch ? post.user.branch : null,
+        year: post.showYear ? post.user.year : null,
       }
     }
 

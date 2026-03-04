@@ -10,8 +10,8 @@ export const ReputationBadge = ({ score, size = "lg", imagesrc }) => {
   };
 
   const sizes = {
-    sm: "w-8 h-8 border-[1.5px]",
-    md: "w-12 h-12 border-2",
+    sm: "w-10 h-10 border-[1.5px]",
+    md: "w-13 h-13 border-2",
     lg: "w-16 h-16 border-2",
     xl: "w-20 h-20 border-2"
   };

@@ -37,7 +37,10 @@ export async function GET(req) {
                     id: true,
                     name: true,
                     username: true,
-                    image: true
+                    image: true,
+                    college: true,
+                    branch: true,
+                    year: true
                 }
             }
         }
@@ -69,7 +72,10 @@ export async function GET(req) {
             id: post.user.id,
             name: anon.name,
             username: anon.username,
-            image: anon.image
+            image: anon.image,
+            college: post.showCollege ? post.user.college : null,
+            branch: post.showBranch ? post.user.branch : null,
+            year: post.showYear ? post.user.year : null,
           }
         }
     

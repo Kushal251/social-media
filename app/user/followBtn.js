@@ -71,11 +71,11 @@ export function FollowButton({
                 toggleFollow()
             }}
             disabled={loading}
-            className={`px-6 w-full py-2 rounded-full text-sm font-bold transition-all active:scale-95 ${(following && style)
-                ? 'bg-[#1b1d2a]  text-zinc-400 border border-white/50'
-                : 'bg-purple-600 text-white hover:scale-101'
-                }`}
-        >   {loading ? 'Loading...' : following ? 'Following' : 'Follow'}
+            className={` w-full cursur-pointer text-sm font-bold transition-all active:scale-95 ${style ? following
+                ? 'bg-[#1b1d2a]  text-zinc-400 border border-white/50 py-2 text-sm px-6 rounded-full'
+                : 'bg-purple-600 text-white hover:scale-101 py-2 px-6 text-sm rounded-full'
+              : "text-blue-700"}`}
+        >   {loading ? 'Loading...' : style ? following ? 'Following' : 'Follow' : following ? 'Unfollow' : 'follow'}
         </button>
 
 

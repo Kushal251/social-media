@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { messaging } from "@/src/lib/firebase/client";
+import { getFirebaseMessaging } from "@/src/lib/firebase/client";
 import { getToken } from "firebase/messaging";
 import { useSession } from "next-auth/react";
 
@@ -10,8 +10,9 @@ export default function EnablePush() {
   useEffect(() => {
 
     async function enable() {
-      if (!messaging || !session) return;
-
+      if ( !session) return;
+         const messaging = await getFirebaseMessaging();
+      if (!messaging) return;
       // 🔥 STEP 1: Register service worker manually
       await navigator.serviceWorker.register("/firebase-messaging-sw.js");
       // 🔥 STEP 2: Ask permission

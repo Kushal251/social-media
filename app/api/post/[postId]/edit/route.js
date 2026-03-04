@@ -27,7 +27,7 @@ export async function PUT(request, context) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 })
     }
 
-    const { content, anonymous } = await request.json()
+    const { content, anonymous, showCollege, showBranch, showYear } = await request.json()
     // 🔥 Validation
     if (typeof content !== "string" || content.length < 5) {
         return new NextResponse(
@@ -67,6 +67,9 @@ export async function PUT(request, context) {
         data: {
             content,
             userHide: anonymous,
+            showCollege,
+            showBranch,
+            showYear,
             ...anonData
         }
     })

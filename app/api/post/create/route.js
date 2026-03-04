@@ -14,7 +14,7 @@ export async function POST(req) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { content, anonymous } = await req.json();
+    const { content, anonymous, showCollege, showBranch, showYear } = await req.json();
 
     if (!content || content.length < 6) {
       return NextResponse.json({ error: "Too short" }, { status: 400 });
@@ -56,6 +56,9 @@ export async function POST(req) {
         content,
         userId: session.user.id,
         userHide: anonymous,
+        showCollege,
+        showBranch,
+        showYear,
         ...anonData,
       },
       include: {

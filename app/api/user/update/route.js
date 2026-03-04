@@ -15,24 +15,53 @@ export async function PUT(req) {
     }
 
     const body = await req.json()
-    const { name, username, bio, image } = body
-    if (!name.trim()) {
+    const { name, username, bio, image, collegeInfo } = body
+     
+    if (!name || !name.trim()) {
       return NextResponse.json(
         { error: "Name is required" },
         { status: 400 }
       )
     }
-    if (!username.trim()) {
+    if (!username || !username.trim()) {
       return NextResponse.json(
         { error: "Username is required" },
         { status: 400 }
       )
     }
-    if (bio.length > 150) {
+    if (bio && bio.length > 150) {
       return NextResponse.json(
         { error: "Bio must be under 150 characters" },
         { status: 400 }
       )
+    }
+    // college info enum chack
+    const validColleges = ["UIT", "SOIT", "Other"];
+    const validBranches = ["CSE", "IT", "ECE", "EX", "ME", "CE", 'PCT', "Soit", "Other"];
+    const validYears = ["1st", "2nd", "3rd", "4th", "Other"];
+    if (collegeInfo) {
+      const { college, branch, year } = collegeInfo;
+
+      if (college && !validColleges.includes(college)) {
+        return NextResponse.json(
+          { error: "Invalid college" },
+          { status: 400 }
+        );
+      }
+
+      if (branch && !validBranches.includes(branch)) {
+        return NextResponse.json(
+          { error: "Invalid branch" },
+          { status: 400 }
+        );
+      }
+
+      if (year && !validYears.includes(year)) {
+        return NextResponse.json(
+          { error: "Invalid year" },
+          { status: 400 }
+        );
+      }
     }
     const normalizedUsername = username.trim().toLowerCase();
 
@@ -102,16 +131,21 @@ export async function PUT(req) {
         username,
         bio,
         image,
+        college: collegeInfo ? collegeInfo.college : null,
+        branch: collegeInfo ? collegeInfo.branch : null,
+        year: collegeInfo ? collegeInfo.year : null,
       },
     })
 
     return NextResponse.json(updatedUser)
 
   } catch (error) {
-    console.error(error)
+   console.log(error);
+   
     return NextResponse.json(
       { error: "Something went wrong" },
       { status: 500 }
     )
+
   }
 }

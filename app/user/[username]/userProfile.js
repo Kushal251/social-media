@@ -18,6 +18,7 @@ import { FollowButton } from '../followBtn';
 import { ProfileHeaderSkeleton } from '@/components/skeletons/ProfileHeaderSkeleton';
 import { PostSkeleton } from '@/components/skeletons/PostSkeleton';
 import { useModal } from '@/context/ModalContext';
+import BearBadge from '@/components/bedges/BearBadge';
 
 // --- Sub-components ---
 
@@ -282,8 +283,9 @@ export default function UserProfile({ totalLikes }) {
 
                   <div className='flex flex-col max-sm:px-2'>
                     <div>
-                      <h1 className=" text-lg sm:text-3xl font-semibold sm:font-bold text-white flex items-center gap-2">
+                      <h1 className=" text-lg sm:text-3xl font-semibold sm:font-bold text-white flex items-center gap-0">
                         {user?.name}
+                        <BearBadge/>
                         {/* <ShieldCheck className="w-5 h-5 text-purple-500" /> */}
                       </h1>
                       <p className="text-zinc-500 text-[10px] sm:text-[15px] font-medium">@{user?.username}</p>
