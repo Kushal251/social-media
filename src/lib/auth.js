@@ -21,12 +21,7 @@ export const authOptions = {
 
   callbacks: {
     async signIn({ user }) {
-       await prisma.user.update({
-        where: { id: user.id },
-        data: {
-          lastActiveAt: new Date(),
-        },
-      })
+
       return true
     },
 
@@ -34,9 +29,17 @@ export const authOptions = {
       if (session.user) {
         session.user.id = user.id
         session.user.username = user.username
+
+        await prisma.user.update({
+          where: { id: user.id },
+          data: {
+            lastActiveAt: new Date(),
+          },
+        })
       }
+
       return session
-    },
+    }
   },
 
   events: {
