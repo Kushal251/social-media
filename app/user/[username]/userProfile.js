@@ -1,7 +1,7 @@
 "use client"
 import { motion } from 'motion/react';
 import {
-   Star,
+  Star,
   Flag, User as UserIcon,
   ArrowLeft
 } from 'lucide-react';
@@ -51,7 +51,7 @@ export default function UserProfile({ totalLikes }) {
     following: user?.following || 0
   })
 
- const { openLogin } = useModal()
+  const { openLogin } = useModal()
   const loaderRef = useRef(null)
   const tabs = ['Posts'];
   const params = useParams()
@@ -175,7 +175,7 @@ export default function UserProfile({ totalLikes }) {
   }, [activeTab, hasMore, postLoading])
   const handleReaction = async (postId, type) => {
     if (!session) {
-     openLogin()
+      openLogin()
       return
     }
 
@@ -254,13 +254,6 @@ export default function UserProfile({ totalLikes }) {
       <div className="max-w-[1440px] mx-auto  flex justify-center">
         {/* Main Content Column */}
         <div className="w-full max-w-[900px] md:px-4">
-
-          {/* Back Button */}
-          <Link href="/home" className="inline-flex items-center mx-4 gap-2 text-zinc-500 hover:text-white transition-colors mb-3 text-sm font-medium group">
-            <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-            Back to Feed
-          </Link>
-
           {/* Profile Header Card */}
           {userLoading ? (
             <ProfileHeaderSkeleton />
@@ -273,26 +266,23 @@ export default function UserProfile({ totalLikes }) {
                 <div className='w-full  flex flex-col  gap-4 md:gap-6 self-start'>
                   <div className='flex gap-4 sm:gap-4 w-full '>
                     <ReputationRing score={92} imagesrc={optimizedImage || null} size="xxl" className={' mt-4 sm:mt-2 ml-2'} />
-                    <div className=" w-full sm:mx-auto self-end md:self-center max-w-120 mx-0  flex justify-between gap-4 sm:gap-8 ">
-                      <StatItem label="Total Likes" value={totalLikes || 0} colorClass="text-purple-400" />
-                      <StatItem onClick={() => router.push(`/user/@${user?.username}/connections`)} label={followCount.followers > 1 ? "Followers" : "Follower"} value={followCount.followers || 0} colorClass="text-green-400" />
-                      {/* <StatItem label="Dislikes" value="84" icon={ThumbsDown} colorClass="text-red-400" /> */}
-                      <StatItem onClick={() => router.push(`/user/@${user?.username}/connections`)} label="following" value={followCount.following || 0} colorClass="text-blue-400" />
+                    <div className="flex flex-1 cursor-default self-end md:self-center flex-col max-sm:px-2 gap-2">
+                      <div className='w-full sm:mx-auto  max-w-120 mx-0   flex justify-between gap-4 sm:gap-8   '>
+                        <h1 className=" text-[16px]   sm:text-xl font-semibold sm:font-bold  text-white flex items-center gap-0">
+                          {user?.name}<BearBadge />
+                          {/* <ShieldCheck className="w-5 h-5 text-purple-500" /> */}
+                        </h1>
+                      </div>
+                      <div className=" w-full sm:mx-auto  max-w-120 mx-0   flex justify-between gap-4 sm:gap-8 ">
+                        <StatItem label="Total Likes" value={totalLikes || 0} colorClass="text-purple-400" />
+                        <StatItem onClick={() => router.push(`/user/@${user?.username}/connections`)} label={followCount.followers > 1 ? "Followers" : "Follower"} value={followCount.followers || 0} colorClass="text-green-400" />
+                        {/* <StatItem label="Dislikes" value="84" icon={ThumbsDown} colorClass="text-red-400" /> */}
+                        <StatItem onClick={() => router.push(`/user/@${user?.username}/connections`)} label="following" value={followCount.following || 0} colorClass="text-blue-400" />
+                      </div>
                     </div>
                   </div>
 
-                  <div className='flex flex max-sm:px-2'>
-                    <div>
-                      <h1 className=" text-lg sm:text-3xl font-semibold sm:font-bold text-white flex items-center gap-0">
-                        {user?.name}
-                       
-                        {/* <ShieldCheck className="w-5 h-5 text-purple-500" /> */}
-                      </h1>
-                      <p className="text-zinc-500 text-[10px] sm:text-[15px] font-medium">@{user?.username}</p>
-                    </div>
-                      <BearBadge/>
 
-                  </div>
 
                 </div>
 
@@ -354,7 +344,7 @@ export default function UserProfile({ totalLikes }) {
               <div className="space-y-4 flex flex-col w-full px-2 sm:px-4  mx-auto ">
                 <div className="flex items-center justify-between gap-2 text-zinc-500">
                   <span className='text-sm text-zinc-300 px-2 py-1 font-semibold rounded-full bg-purple-700 font-medium'>
-                    {totalanonymousPosts.current} Hidden Posts 
+                    {totalanonymousPosts.current} Hidden Posts
                   </span>
                   <span className="text-sm text-zinc-500 font-medium">
                     Total {totalPosts} {totalPosts === 1 ? "Post" : "Posts"}
@@ -366,9 +356,9 @@ export default function UserProfile({ totalLikes }) {
                       No posts yet...
                     </h2>
                     <p className="text-[12px] sm:text-sm text-zinc-400 mb-4">
-                        "This user hasn't posted anything yet."
+                      "This user hasn't posted anything yet."
                     </p>
-                   </div>
+                  </div>
 
 
                 )}
@@ -385,7 +375,7 @@ export default function UserProfile({ totalLikes }) {
                     <PostSkeleton />
                     <PostSkeleton />
                     <PostSkeleton />
-                   </>
+                  </>
                 )}
 
               </div>

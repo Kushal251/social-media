@@ -26,16 +26,12 @@ export default function NotificationsPage({ notifications }) {
 
 
     return (
-        <div className="max-w-2xl min-h-screen mx-auto px-4 sm:py-8">
-            <div className="flex items-start justify-between mb-6">
-                <h1 className="text-2xl  font-semibold text-zinc-100 mb-6">
-                    Notifications
-                </h1>
+        <div className="max-w-2xl flex flex-col min-h-screen mx-auto px-3 sm:py-6">
+           
              {/* clear all notifications button */}
-                <button onClick={handleClearNotifications} disabled={loading} className={`px-3 py-1 text-sm rounded-lg bg-zinc-800 hover:bg-zinc-700 transition text-white ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}>
+                <button onClick={handleClearNotifications} disabled={loading} className={`px-3 py-1 text-sm mt-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 transition text-white self-end ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}>
                     Clear all
                 </button>
-            </div>
 
             <NotificationList notifications={notificationsList} />
             {/* {notifications.length > 19 && <LoadMoreButton />} */}

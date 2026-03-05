@@ -150,12 +150,7 @@ export default function EditProfileModal({ user: userdata }) {
     return (
         <div className="flex  justify-center  bg-black/60 backdrop-blur-sm">
 
-            <div className="w-full py-8 rounded-2xl flex flex-col sm:justify-center bg-[#12121A] border border-[#1E1E2A] px-6 shadow-2xl">
-                <button onClick={() => router.back()} className="inline-flex items-center inline-block  gap-2 text-zinc-500 hover:text-white transition-colors mb-3 text-sm font-medium group active:scale-95  transition delay-75">
-                    <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-                    Back to Feed
-                </button>
-
+            <div className="w-full py-4 rounded-2xl flex flex-col sm:justify-center bg-[#12121A] border border-[#1E1E2A] px-6 shadow-2xl">
                 <h2 className="text-xl sm:self-center  font-semibold text-white mb-6">
                     Edit Profile
                 </h2>

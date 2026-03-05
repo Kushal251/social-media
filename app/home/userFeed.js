@@ -8,7 +8,7 @@ import { useModal } from '@/context/ModalContext'
 export default function UserFeed() {
     const [posts, setPosts] = React.useState([])
     const [loading, setLoading] = React.useState(false)
-    const {openCreate} =  useModal();
+    const { openCreate } = useModal();
     const fetchFollowingsPosts = async () => {
         setLoading(true)
         try {
@@ -105,7 +105,7 @@ export default function UserFeed() {
                     <PostSkeleton />
                 </>
             )}
-            <hr className="my-8 border-white/5" />
+            {!loading && posts.length > 0 && <hr className="my-4 border-white/5" />}
 
         </div>
     )

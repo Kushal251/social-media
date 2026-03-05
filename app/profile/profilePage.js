@@ -13,7 +13,7 @@ import Link from 'next/link';
 import EditProfileModal from './edit/editProfile';
 import axios from "axios"
 import { useSession } from 'next-auth/react';
-import { useRouter } from "next/navigation"
+import { notFound, useRouter } from "next/navigation"
 
 import { PostCard } from '../home/postCard';
 import { ReputationRing } from './profleImage';
@@ -56,12 +56,10 @@ export default function ProfilePage({ totalLikes }) {
   const [page, setPage] = useState(0)
   const [anonymousLoading, setAnonymousLoading] = useState(false);
   const [anonymousPage, setAnonymousPage] = useState(0)
-  const [isLoggedIn, setIsLoggedIn] = useState(true)
+  const isLoggedIn = !!session?.user?.username
 
   const { openLogin } = useModal()
-  useEffect(() => {
-    setIsLoggedIn(!!session?.user)
-  }, [session])
+ 
 
   // Fetch user posts with pagination
   const fetchUserPosts = async () => {
@@ -102,7 +100,7 @@ export default function ProfilePage({ totalLikes }) {
   const fetchAnonymousPosts = async () => {
     if (!session) return
     if (anonymousLoading || !anonymousHasMore) return
-
+    
     setAnonymousLoading(true)
 
 
@@ -138,7 +136,7 @@ export default function ProfilePage({ totalLikes }) {
     try {
 
       const res = await axios.get("/api/user/me")
-      
+
       if (res.status !== 200) {
 
         throw new Error("Failed to fetch user data")
@@ -202,8 +200,8 @@ export default function ProfilePage({ totalLikes }) {
     }
   }, [activeTab, anonymousHasMore, anonymousLoading])
   const handleReaction = async (postId, type) => {
-    if (!session) {
-      setShowLogin(true)
+     if (!isLoggedIn) {
+      openLogin();
       return
     }
 
@@ -271,6 +269,10 @@ export default function ProfilePage({ totalLikes }) {
 
 
   const tabs = ['Posts', 'Anonymous'];
+  if(!session?.user?.username){
+     
+    return null
+  }
 
   return (
     <div className="min-h-screen bg-[#0B0B12] text-zinc-100 font-inter pb-6">
@@ -279,13 +281,6 @@ export default function ProfilePage({ totalLikes }) {
       <div className="max-w-[1440px] mx-auto  flex justify-center">
         {/* Main Content Column */}
         <div className="w-full max-w-[900px] md:px-4">
-
-          {/* Back Button */}
-          <Link href="/home" className="inline-flex items-center mx-4 gap-2 text-zinc-500 hover:text-white transition-colors mb-3 text-sm font-medium group">
-            <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-            Back to Feed
-          </Link>
-
           {/* Profile Header Card */}
           {userLoading ? (
             <ProfileHeaderSkeleton />
@@ -298,26 +293,23 @@ export default function ProfilePage({ totalLikes }) {
                 <div className='w-full  flex flex-col  gap-4 md:gap-6 self-start'>
                   <div className='flex gap-4  w-full '>
                     <ReputationRing score={92} imagesrc={optimizedImage || null} size="xxl" className={' mt-4 sm:mt-2 ml-2'} />
-
-                    <div className=" w-full sm:mx-auto self-end md:self-center max-w-120 mx-0 max-sm:mx-6   flex justify-between gap-4 sm:gap-8 ">
-                      <StatItem onClick={() => router.push(`/user/@${user?.username}/connections`)} label="likes" value={totalLikes || 0} colorClass="text-purple-400" />
-                      <StatItem onClick={() => router.push(`/user/@${user?.username}/connections`)} label={user?.followers > 1 ? "Followers" : "Follower"} value={user?.followers || 0} colorClass="text-green-400" />
-                      {/* <StatItem label="Dislikes" value="84" icon={ThumbsDown} colorClass="text-red-400" /> */}
-                      <StatItem onClick={() => router.push(`/user/@${user?.username}/connections`)} label="Following" value={user?.following || 0} colorClass="text-blue-400" />
-                    </div>
-                  </div>
-
-                  <div className='flex flex-col max-sm:px-2'>
-                    <div>
-                      <h1 className=" text-lg sm:text-3xl font-semibold sm:font-bold text-white flex items-center gap-0">
-                        {user?.name}<BearBadge/>
-                        {/* <ShieldCheck className="w-5 h-5 text-purple-500" /> */}
-                      </h1>
-                      <p className="text-zinc-500 text-[10px] sm:text-[15px] font-medium">@{user?.username || "alex_rivers"}</p>
+                    <div className="flex flex-1 self-end md:self-center flex-col max-sm:px-2 gap-2">
+                      <div className='w-full sm:mx-auto  max-w-120 mx-0   flex justify-between gap-4 sm:gap-8   '>
+                        <h1 className=" text-[16px]   sm:text-xl font-semibold sm:font-bold text-white flex items-center gap-0">
+                          {user?.name}<BearBadge />
+                          {/* <ShieldCheck className="w-5 h-5 text-purple-500" /> */}
+                        </h1>
+                      </div>
+                      <div className=" w-full sm:mx-auto  max-w-120 mx-0   flex justify-between gap-4 sm:gap-8 ">
+                        <StatItem onClick={() => router.push(`/user/@${user?.username}/connections`)} label="likes" value={totalLikes || 0} colorClass="text-purple-400" />
+                        <StatItem onClick={() => router.push(`/user/@${user?.username}/connections`)} label={user?.followers > 1 ? "Followers" : "Follower"} value={user?.followers || 0} colorClass="text-green-400" />
+                        {/* <StatItem label="Dislikes" value="84" icon={ThumbsDown} colorClass="text-red-400" /> */}
+                        <StatItem onClick={() => router.push(`/user/@${user?.username}/connections`)} label="Following" value={user?.following || 0} colorClass="text-blue-400" />
+                      </div>
                     </div>
 
-
                   </div>
+
 
                 </div>
 
@@ -338,7 +330,7 @@ export default function ProfilePage({ totalLikes }) {
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className=" w-full flex items-center self-start gap-3 ">
                       <button
-                        onClick={()=>router.push("/profile/edit")}
+                        onClick={() => router.push("/profile/edit")}
                         className={`px-6 w-full py-2 rounded-md sm:rounded-full text-sm  font-bold transition-all 
                         bg-gray-300 text-zinc-900 border border-white/5 active:scale-95
                       `}
@@ -415,12 +407,12 @@ export default function ProfilePage({ totalLikes }) {
             {activeTab === "Anonymous" && (
               <div className="space-y-4">
                 {anonymousPosts.length === 0 && !anonymousLoading ? (
-                 <EmptyFeedCard />
+                  <EmptyFeedCard />
                 ) : (anonymousPosts.map(post => (
                   <PostCard key={post.id} post={post} handleReaction={handleReaction} setPosts={setAnonymousPosts} />
                 )))}
 
-            
+
 
                 <div ref={anonymousLoaderRef} className="h-10" />
 

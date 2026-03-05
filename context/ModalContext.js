@@ -15,6 +15,7 @@ export const ModalProvider = ({ children }) => {
     setModal({ type: "LOGIN" })
     setLoginOpen(true)
   }
+ 
 
   const openConfirm = ({ title, message, onConfirm }) =>
     setModal({
