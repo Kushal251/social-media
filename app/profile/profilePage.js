@@ -374,7 +374,7 @@ export default function ProfilePage({ totalLikes }) {
           {/* Feed Content */}
           <div className="space-y-4">
             {activeTab === 'Posts' && (
-              <div className="space-y-4 flex flex-col w-full px-2 sm:px-4  mx-auto ">
+              <div className="space-y-4 flex flex-col w-full   mx-auto ">
                 <div className="flex items-center justify-end gap-2 text-zinc-500">
                   <span className="text-sm text-zinc-500 font-medium">
                     Total {totalPosts} {totalPosts === 1 ? "Post" : "Posts"}

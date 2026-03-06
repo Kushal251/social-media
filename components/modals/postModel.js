@@ -13,13 +13,15 @@ export default function PostModal({ mode = "create", post, onClose, setposts }) 
   const [loading, setLoading] = useState(false)
   const [content, setContent] = useState(post?.content || "")
   const [anonymous, setAnonymous] = useState(post?.userHide || false)
-  const [showCollege, setShowCollege] = useState(false)
-  const [showBranch, setShowBranch] = useState(false)
-  const [showYear, setShowYear] = useState(false)
+  const [showCollege, setShowCollege] = useState(post?.showCollege || false)
+  const [showBranch, setShowBranch] = useState(post?.showBranch || false)
+  const [showYear, setShowYear] = useState(post?.showYear || false)
   const [showLimitModal, setShowLimitModal] = useState(false)
   const router = useRouter()
   const { data: session } = useSession()
   const [showLogin, setShowLogin] = useState(false)
+ 
+  
   useEffect(() => {
     document.body.style.overflow = "hidden"
     return () => {

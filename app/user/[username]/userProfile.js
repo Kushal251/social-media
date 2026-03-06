@@ -341,7 +341,7 @@ export default function UserProfile({ totalLikes }) {
           {/* Feed Content */}
           <div className="space-y-4">
             {activeTab === 'Posts' && (
-              <div className="space-y-4 flex flex-col w-full px-2 sm:px-4  mx-auto ">
+              <div className="space-y-4 flex flex-col w-full    mx-auto ">
                 <div className="flex items-center justify-between gap-2 text-zinc-500">
                   <span className='text-sm text-zinc-300 px-2 py-1 font-semibold rounded-full bg-purple-700 font-medium'>
                     {totalanonymousPosts.current} Hidden Posts

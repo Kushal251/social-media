@@ -3,11 +3,11 @@
 import ImageUploader from "@/components/imageUploader"
 import Loader from "@/src/utils/loader"
 import axios from "axios"
-import { set } from "date-fns"
+
 import { ArrowLeft } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
-import { useEffect } from "react"
+
 
 export default function EditProfileModal({ user: userdata }) {
     const [name, setName] = useState(userdata?.name || "")
@@ -20,35 +20,13 @@ export default function EditProfileModal({ user: userdata }) {
         college: userdata?.college || "",
         branch: userdata?.branch || "",
         year: userdata?.year || "",
-    })
-    // const [user, setUser] = useState(null)
-    // const [userLoading, setUserLoading] = useState(true)
+    });
+   
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState(null)
     const router = useRouter()
 
-    // const fetchUser = async () => {
-    //     try {
-
-
-    //         const res = await axios.get("/api/user/me")
-    //         console.log(res);
-    //         if (res.status !== 200) {
-
-    //             throw new Error("Failed to fetch user data")
-
-    //         }
-    //         const data = res.data
-    //         setUser(data)
-    //     } catch (error) {
-    //         console.error(error)
-
-
-    //     } finally {
-    //         setUserLoading(false)
-    //     }
-    // }
-
+  
 
     const handleSubmit = async (e) => {
         e.preventDefault()
@@ -131,13 +109,14 @@ export default function EditProfileModal({ user: userdata }) {
             }
 
             router.push("/profile") // Redirect to profile page after successful update
-            onClose()
+           
 
 
         } catch (error) {
             setError(error.message)
-
-
+            //  top scorll
+            window.scrollTo({ top: 0, behavior: "smooth" });
+  
         } finally {
             setLoading(false)
         }
