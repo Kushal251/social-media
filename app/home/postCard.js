@@ -36,7 +36,7 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
       if (window.innerWidth > 670) {
         setLimit(280)
       } else {
-        setLimit(200)
+        setLimit(150)
       }
     }
 
@@ -231,7 +231,7 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
           {/* Post Content */}
           <div className="w-full min-h-35  space-y-1 bg-black/50 px-4 py-2 ">
             <p
-              className={`${!expanded ? "line-clamp-6" : ""}  text-zinc-200 text-lg font-bold whitespace-pre-line leading-relaxed break-words`}
+              className={`  text-zinc-200 text-lg font-bold whitespace-pre-line leading-relaxed break-words`}
             >
               {displayText}
               {isLong && !expanded && "... "}
