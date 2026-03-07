@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation"
 import LoginModal from "../../app/login/loginModel"
 import { useSession } from "next-auth/react"
 import PostLimitModal from "./PostLimitModal"
+import { useModal } from "@/context/ModalContext"
 export default function PostModal({ mode = "create", post, onClose, setposts }) {
 
   const [loading, setLoading] = useState(false)
@@ -17,10 +18,10 @@ export default function PostModal({ mode = "create", post, onClose, setposts }) 
   const [showBranch, setShowBranch] = useState(post?.showBranch || false)
   const [showYear, setShowYear] = useState(post?.showYear || false)
   const [showLimitModal, setShowLimitModal] = useState(false)
-  const router = useRouter()
+
   const { data: session } = useSession()
-  const [showLogin, setShowLogin] = useState(false)
- 
+  
+   const {openLogin} = useModal()
   
   useEffect(() => {
     document.body.style.overflow = "hidden"
@@ -34,7 +35,7 @@ export default function PostModal({ mode = "create", post, onClose, setposts }) 
 
   const handleSubmit = async () => {
     if (!session) {
-      setShowLogin(true)
+      openLogin()
       return
     }
 
@@ -72,9 +73,6 @@ export default function PostModal({ mode = "create", post, onClose, setposts }) 
 
       if (error.response?.data?.error === "LIMIT_REACHED") {
         setShowLimitModal(true)
-        //  onClose()
-
-
         return
       }
 
@@ -196,13 +194,6 @@ export default function PostModal({ mode = "create", post, onClose, setposts }) 
           </div>
         </div>
 
-
-
-
-
-
-
-
         {/* Button */}
         <button
           onClick={handleSubmit}
@@ -220,11 +211,7 @@ export default function PostModal({ mode = "create", post, onClose, setposts }) 
 
       </motion.div>
       {/* Login Modal */}
-      {showLogin && (
-        <LoginModal
-          isOpen={showLogin}
-          onClose={() => onClose()} />
-      )}
+    
       {/* Post Limit Modal */}
       {showLimitModal && (
         <PostLimitModal

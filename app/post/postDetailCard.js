@@ -22,10 +22,11 @@ export default function PostDetailCard({ post }) {
   const { data: session } = useSession()
   const { openLogin, openConfirm } = useModal()
   const router = useRouter()
-  const [liked, setLiked] = useState(post?.reactions && post?.reactions[0]?.type === "LIKE")
-  const [disliked, setDisliked] = useState(post?.reactions && post?.reactions[0]?.type === "DISLIKE")
+  const [liked, setLiked] = useState(post?.userReaction && post?.userReaction === "LIKE")
+  const [disliked, setDisliked] = useState(post?.userReaction && post?.userReaction === "DISLIKE")
   const [likecount, setLikeCount] = useState(post?.likes || 0)
-
+  const [deleteLoading, setDeleteLoading] = useState(false)
+  const [reactionLoading, setReactionLoading] = useState(false)
   const [openEdit, setOpenEdit] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef(null)
@@ -46,6 +47,8 @@ export default function PostDetailCard({ post }) {
 
   const handleDelete = async () => {
     try {
+      setDeleteLoading(true)
+
       const res = await axios.delete(`/api/post/${post.id}/delete`, {
         withCredentials: true,
       })
@@ -55,11 +58,16 @@ export default function PostDetailCard({ post }) {
       }
     } catch (err) {
       console.error(err)
+    } finally {
+      setDeleteLoading(false)
     }
   }
 
+
+
   const handleReaction = async (type) => {
     if (!isLoggedIn) return openLogin()
+    setReactionLoading(true)
     if (type === "LIKE") {
       setLiked(prev => !prev)
       setLikeCount(prev => liked ? prev - 1 : prev + 1)
@@ -67,15 +75,17 @@ export default function PostDetailCard({ post }) {
     } else if (type === "DISLIKE") {
       setDisliked(prev => !prev)
       if (liked) setLiked(false)
-      
+
     }
+
 
 
     try {
       await axios.post(`/api/post/${post.id}/reaction`, { type })
-      router.refresh()
     } catch (err) {
       console.error(err)
+    } finally {
+      setReactionLoading(false)
     }
   }
 
@@ -84,12 +94,21 @@ export default function PostDetailCard({ post }) {
       <motion.div
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.2}}
+        transition={{ duration: 0.2 }}
+        className=" relative"
       >
+        {/* if post is deleting and deleteLoading is true give overlay loading circle with blur bg */}
+        {deleteLoading && (
+          <div className="absolute inset-0 bg-black  flex items-center justify-center z-10">
+            <div className="w-8 h-8 border-4 border-purple-500 border-t-transparent rounded-full animate-spin"></div>
+
+          </div>
+        )}
         <GlassCard
-          className=" p-3 sm:p-6 border border-white/5 max-md:rounded-md hover:border-purple-500/20 transition-all duration-300"
+          className="relative p-3 sm:p-6 border border-white/5 max-md:rounded-md hover:border-purple-500/20 transition-all duration-300"
           hoverEffect={false}
         >
+
           <div className="flex flex-col gap-3 sm:gap-6">
 
             {/* Header */}
@@ -219,17 +238,20 @@ export default function PostDetailCard({ post }) {
               <div className="flex items-center gap-6 sm:gap-8">
 
                 {/* Like */}
+
                 <button
                   onClick={() => handleReaction("LIKE")}
+                  disabled={reactionLoading}
                   className={`flex items-center gap-1.5 transition ${liked
-                      ? "text-purple-500"
-                      : "text-zinc-500 hover:text-purple-500"
+                    ? "text-purple-500"
+                    : "text-zinc-500 hover:text-purple-500"
                     }`}
                 >
+                  
                   <ThumbsUp
                     className={`w-5 h-5 ${liked
-                        ? "fill-purple-500"
-                        : ""
+                      ? "fill-purple-500"
+                      : ""
                       }`}
                   />
                   <span>{likecount}</span>
@@ -238,15 +260,16 @@ export default function PostDetailCard({ post }) {
                 {/* Dislike */}
                 <button
                   onClick={() => handleReaction("DISLIKE")}
+                  disabled={reactionLoading}
                   className={`flex items-center gap-1.5 transition ${disliked
-                      ? "text-purple-500"
-                      : "text-zinc-500 hover:text-purple-500"
+                    ? "text-purple-500"
+                    : "text-zinc-500 hover:text-purple-500"
                     }`}
                 >
                   <ThumbsDown
                     className={`w-5 h-5 ${disliked
-                        ? "fill-purple-500"
-                        : ""
+                      ? "fill-purple-500"
+                      : ""
                       }`}
                   />
                 </button>

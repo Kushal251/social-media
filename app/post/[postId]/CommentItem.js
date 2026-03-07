@@ -3,57 +3,35 @@
 import { useEffect, useRef, useState } from "react"
 import axios from "axios"
 import { useSession } from "next-auth/react"
-import { formatPostTime } from "@/src/utils/formatPostTime"
-import { ReputationBadge } from "@/components/ReputationBadge"
 import { useRouter } from "next/navigation"
 import { ArrowBigLeft, Heart } from "lucide-react"
 import { useModal } from "@/context/ModalContext"
 import CommentCard from "./commentCard"
 export default function CommentItem({ comment,postId }) {
     const [isThreadView, setIsThreadView] = useState(false)
-    const [replyContent, setReplyContent] = useState("")
     const { data: session } = useSession()
-    const textareaRef = useRef(null)
-    const [replies, setReplies] = useState([])
-    const [loadingReplies, setLoadingReplies] = useState(false)
-
-    const openThread = async () => {
-        setIsThreadView(true)
-        setLoadingReplies(true)
-
-        const { data } = await axios.get(
-            `/api/comment/${comment.id}/replies`
-        )
-
-        setReplies(data)
-        setLoadingReplies(false)
-    }
-
-
+    const [loadingReaction, setLoadingReaction] = useState(false)
     const router = useRouter()
-    const { openLogin } = useModal()
-
-
-   
-
-
-    
+    const { openLogin } = useModal();
     const handleCommentreaction = async (id) => {
         if (!session) return openLogin()
         try {
+            setLoadingReaction(true)
             await axios.post(`/api/comment/${id}/react`)
             //   find id in comment and add fieled like as a true or false if already liked or not and update the state
 
         } catch (error) {
             console.error("Error reacting to comment:", error)
 
+        } finally {
+            setLoadingReaction(false)
         }
     }
     useEffect(() => {
         const handlePopState = () => {
             setIsThreadView(false)
         }
-
+           
         window.addEventListener("popstate", handlePopState)
 
         return () => {
@@ -79,7 +57,12 @@ export default function CommentItem({ comment,postId }) {
                 handleReply={() => {
                    router.push(`/post/${postId}?thread=${comment.id}`)
                    
-                }} Content={comment.content} handleCommentreaction={handleCommentreaction} />
+                }} 
+                Content={comment.content} 
+                handleCommentreaction={handleCommentreaction}
+                loadingReaction={loadingReaction}
+                 />
+                
            
         </div >
     )

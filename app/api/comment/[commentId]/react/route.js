@@ -26,6 +26,9 @@ export async function POST(req, context) {
       const comment = await tx.comment.findUnique({
         where: { id: commentId }
       })
+        if (!comment) {
+          throw new Error("Comment not found")
+        }
       const existing = await tx.commentReaction.findUnique({
         where: {
           userId_commentId: {
@@ -58,6 +61,7 @@ export async function POST(req, context) {
       let commentReaction;
 
       try {
+        
         commentReaction = await tx.commentReaction.create({
           data: {
             userId: user.id,

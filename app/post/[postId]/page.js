@@ -91,6 +91,8 @@ export default async function PostPage({ params, searchParams }) {
         username: post.anonUsername,
         image: post.anonImage,
       },
+      userReaction: post.reactions?.[0]?.type || null,
+      reactions: undefined,
       
     }
     : {
@@ -99,7 +101,8 @@ export default async function PostPage({ params, searchParams }) {
       userReaction: post.reactions?.[0]?.type || null,
       reactions: undefined,
     }
-
+  
+  
   const formattedComments = comments.map(comment => ({
     ...comment,
     liked: comment.reactions?.[0]?.like || null,
@@ -173,7 +176,7 @@ export default async function PostPage({ params, searchParams }) {
   }
   
   
-  console.log(formattedComments);
+ 
   
   return (
     <div className="px-2 max-w-3xl mx-auto py-3 space-y-2">

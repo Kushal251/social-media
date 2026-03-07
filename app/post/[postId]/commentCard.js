@@ -7,7 +7,7 @@ import { useSession } from 'next-auth/react'
 import { useModal } from '@/context/ModalContext'
 import axios from 'axios'
 
-export default function CommentCard({ comment: initComment, handleReply, handleCommentreaction, mentionReply, reply = false, glow = false }) {
+export default function CommentCard({ comment: initComment,loadingReaction, handleReply, handleCommentreaction, mentionReply, reply = false, glow = false }) {
     const router = useRouter()
     const { data: session } = useSession()
     const [comment, setComment] = useState(initComment)
@@ -90,7 +90,9 @@ export default function CommentCard({ comment: initComment, handleReply, handleC
             )
         )
     return (
-        <div key={comment.id} className={` w-full space-y-1  ${deleteLoading ? "opacity-50 " : ""} ${comment?.deleted ? "hidden transition delay-90" : ""} ${glow ? "ring-2 p-2 ring-purple-500/50 rounded-lg" : ""}`}>
+        <div key={comment.id} className={` relative w-full space-y-1  ${ deleteLoading ? "bg-zinc-600 rounded-lg animate-pulse " : ""} ${comment?.deleted ? "hidden transition delay-90" : ""} ${glow ? "ring-2 p-2 ring-purple-500/50 rounded-lg" : ""}`}>
+            {/* if deleteloading is true show pulse comment */}
+           
             <div className='flex justify-between gap-2'>
 
                 <div className="flex gap-2">
@@ -179,9 +181,16 @@ export default function CommentCard({ comment: initComment, handleReply, handleC
                         {renderContent(comment?.content)}
                     </div>
                 </div>
-                <button onClick={() => isLoggedIn ? handleLike() : openLogin()}
-                    className=" flex  items-center gap-2 ml-2  text-zinc-400 hover:text-zinc-200 active:scale-150 active:text-purple-600 transition">
-                    <Heart className="w-5 h-5" fill={liked ? "currentColor" : "none"} />
+                <button 
+                onClick={() => isLoggedIn ? handleLike() : openLogin()}
+                disabled={loadingReaction}
+                className=" flex  items-center gap-2 ml-2  text-zinc-400 hover:text-zinc-200 active:scale-150 active:text-purple-600 transition">
+                    {/* if loading */}
+                    {loadingReaction ? (
+                        <div className="w-5 h-5 border-t-2 border-r-2 border-purple-500 rounded-full animate-spin"></div>
+                    ) : (
+                        <Heart className="w-5 h-5" fill={liked ? "currentColor" : "none"} />
+                    )}
                     <span className="text-xs text-zinc-400">{likeCount}</span>
                 </button>
             </div>

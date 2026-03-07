@@ -10,19 +10,25 @@ export default function CommentSection({ postId, initialComments }) {
   const [content, setContent] = useState("")
   const { data: session } = useSession()
   const { openLogin } = useModal()
+   const [loading, setLoading] = useState(false)
   const handleSubmit = async () => {
     if (!session) return openLogin()
-
-
-    if (!content.trim()) return
-
-    const res = await axios.post("/api/comment/create", {
+    if (!content.trim()) return  
+     try {
+      setLoading(true)
+      const res = await axios.post("/api/comment/create", {
       postId,
       content,
     })
-
     setComments(prev => [res.data, ...prev])
     setContent("")
+      
+     } catch (error) {
+        console.error("Error creating comment:", error)
+     }finally {
+        setLoading(false)
+     }
+   
   }
   
 
@@ -41,9 +47,10 @@ export default function CommentSection({ postId, initialComments }) {
         />
         <button
           onClick={handleSubmit}
+          disabled={loading}
           className=" px-4 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-sm"
         >
-          Comment
+            {loading ? "Posting..." : "Post"}
         </button>
       </div>
 

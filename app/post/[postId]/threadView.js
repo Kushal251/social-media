@@ -7,8 +7,9 @@ import { useRouter } from "next/navigation"
 import { ArrowBigLeft } from "lucide-react"
 import { useModal } from "@/context/ModalContext"
 import CommentCard from "./commentCard"
+import { set } from "date-fns"
 
-export default function ThreadView({ parentComment,replies:initialReplies,postId }) {
+export default function ThreadView({ parentComment, replies: initialReplies, postId }) {
   const { data: session } = useSession()
   const router = useRouter()
   const { openLogin } = useModal()
@@ -17,34 +18,55 @@ export default function ThreadView({ parentComment,replies:initialReplies,postId
   const [loading, setLoading] = useState(false)
   const [replyContent, setReplyContent] = useState("")
   const textareaRef = useRef(null)
-
+  const [loadingReaction, setLoadingReaction] = useState(false);
   
+
 
   const handleReply = async () => {
     if (!session) return openLogin()
     if (!replyContent.trim()) return
+    setLoading(true)
+    try {
+      const { data } = await axios.post("/api/comment/create", {
+        postId: postId,
+        parentId: parentComment?.id,
+        content: replyContent,
+      })
 
-    const { data } = await axios.post("/api/comment/create", {
-      postId: postId,
-      parentId: parentComment?.id,
-      content: replyContent,
-    })
+      setReplies(prev => [data, ...prev])
+      setReplyContent("")
 
-    setReplies(prev => [data, ...prev])
-    setReplyContent("")
+    } catch (error) {
+      console.error("Error creating reply:", error)
+
+    }finally {  
+      textareaRef.current?.focus()
+      setLoading(false)
+    }
+
+
   }
 
   const handleReaction = async (id) => {
     if (!session) return openLogin()
-    await axios.post(`/api/comment/${id}/react`)
-  }
-   const handleMentionReply = (username) => {
-        setReplyContent(prev => `@${username} `)
+    setLoadingReaction(true)
+    try {
+      await axios.post(`/api/comment/${id}/react`)
 
-        setTimeout(() => {
-            textareaRef.current?.focus()
-        }, 0)
+    } catch (error) {
+      console.error("Error reacting to comment:", error)
+    } finally {
+      setLoadingReaction(false)
     }
+
+  }
+  const handleMentionReply = (username) => {
+    setReplyContent(prev => `@${username} `)
+
+    setTimeout(() => {
+      textareaRef.current?.focus()
+    }, 0)
+  }
 
   return (
     <div className="max-w-3xl  mx-auto space-y-6">
@@ -63,6 +85,7 @@ export default function ThreadView({ parentComment,replies:initialReplies,postId
         comment={parentComment}
         handleCommentreaction={handleReaction}
         handleReply={handleReply}
+        loadingReaction={loadingReaction}
         glow
       />
 
@@ -79,30 +102,30 @@ export default function ThreadView({ parentComment,replies:initialReplies,postId
         {replyContent.trim() && (
           <button
             onClick={handleReply}
+            disabled={loading}
             className="mt-2 px-4 py-1.5 bg-purple-600 rounded text-sm"
           >
-            Reply
+            {loading ? "Replying..." : "Reply"}
           </button>
         )}
       </div>
 
       {/* Replies */}
-      {loading ? (
-        <p className="text-zinc-500 text-sm">Loading replies...</p>
-      ) : (
+      
         <div className="space-y-4 border-l rounded-b-3xl border-white/10 pl-4">
           {replies.map(reply => (
             <CommentCard
               key={reply.id}
               comment={reply}
               handleCommentreaction={handleReaction}
-               handleReply={handleReply}
-               mentionReply={handleMentionReply}
+              handleReply={handleReply}
+              mentionReply={handleMentionReply}
+              loadingReaction={loadingReaction}
               reply
             />
           ))}
         </div>
-      )}
+    
     </div>
   )
 }
