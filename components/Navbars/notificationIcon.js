@@ -17,10 +17,15 @@ export default function NotificationIcon() {
         COMMENT: 0,
         LIKE_COMMENT: 0,
     });
+    // if unreadCounts has any non-zero value, showPopup should be true
+    useEffect(() => {
+        const hasUnread = Object.values(unreadCounts).some(count => count > 0);
+        setShowPopup(hasUnread);
+    }, [unreadCounts]);
    const pathname = usePathname();
    const {data:session} = useSession();
    const isLoggedIn = !!session?.user?.id;
-
+   
     useEffect(() => {
         if (!isLoggedIn) {
             setUnreadCounts({
@@ -50,7 +55,8 @@ export default function NotificationIcon() {
         fetchUnreadCounts();
     }, [isLoggedIn, pathname]);
 
-
+    console.log(unreadCounts,showPopup);
+    
     return (
         <button onClick={() => router.push("/notifications")} className=" relative p-2 text-zinc-400 hover:text-purple-400 transition">
             <Bell className="w-6 h-6" />

@@ -29,7 +29,7 @@ export default function NotificationsPage({ notifications }) {
         <div className="max-w-2xl flex flex-col min-h-screen mx-auto px-3 sm:py-6">
            
              {/* clear all notifications button */}
-                <button onClick={handleClearNotifications} disabled={loading} className={`px-3 py-1 text-sm mt-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 transition text-white self-end ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}>
+                <button onClick={handleClearNotifications} disabled={loading} className={`px-3 py-1 text-sm my-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 transition text-white self-end ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}>
                     Clear all
                 </button>
 

@@ -87,6 +87,18 @@ export async function POST(req, context) {
         }
       })
       if (comment && comment.userId !== user.id) {
+        // if notification is already there for this user and this comment, then do not create another one
+        const existingNotification = await tx.notification.findFirst({
+          where: {  
+            type: "LIKE_COMMENT",
+            receiverId: comment.userId,
+            senderId: user.id,
+            commentId: comment.id
+          }
+        })
+        if (existingNotification) {
+          return { message: "Reaction added", userReaction: commentReaction.like };
+        }
         await tx.notification.create({
           data: {
             type: "LIKE_COMMENT",

@@ -129,7 +129,7 @@ export default function EditProfileModal({ user: userdata }) {
     return (
         <div className="flex  justify-center  bg-black/60 backdrop-blur-sm">
 
-            <div className="w-full py-4 rounded-2xl flex flex-col sm:justify-center bg-[#12121A] border border-[#1E1E2A] px-6 shadow-2xl">
+            <div className="w-full py-4  flex flex-col sm:justify-center bg-[#12121A] border border-[#1E1E2A] px-6 shadow-2xl">
                 <h2 className="text-xl sm:self-center  font-semibold text-white mb-6">
                     Edit Profile
                 </h2>
@@ -150,8 +150,10 @@ export default function EditProfileModal({ user: userdata }) {
                                     }}
                                     image={image}
                                 />
+                              
+                              
 
-
+                                <label className="text-sm text-gray-400">Name</label>
                                 <input
                                     type="text"
                                     placeholder="Name"
@@ -159,6 +161,7 @@ export default function EditProfileModal({ user: userdata }) {
                                     onChange={(e) => setName(e.target.value)}
                                     className="w-full rounded-lg bg-[#0B0B12] border border-[#1E1E2A] px-4 py-2 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#7C3AED]"
                                 />
+                                <label className="text-sm text-gray-400">Username</label>
                                 <input
                                     type="text"
                                     placeholder="Username"
@@ -166,7 +169,7 @@ export default function EditProfileModal({ user: userdata }) {
                                     onChange={(e) => setUsername(e.target.value)}
                                     className="w-full rounded-lg bg-[#0B0B12] border border-[#1E1E2A] px-4 py-2 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#7C3AED]"
                                 />
-
+                              <label className="text-sm text-gray-400">Bio</label>
                                 <textarea
                                     placeholder="Bio (max 150 chars)"
                                     value={bio}
