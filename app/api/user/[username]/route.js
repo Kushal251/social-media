@@ -25,7 +25,7 @@ export async function GET(req, context) {
             },
         })
         if (!user) {
-            return NextResponse.json({ error: "User not found" }, { status: 404 })
+            return NextResponse.json({ error: "User_Not_Found" }, { status: 404 })
         }
         let isFollowing = false
 

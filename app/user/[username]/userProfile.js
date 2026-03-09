@@ -94,8 +94,9 @@ export default function UserProfile({ totalLikes }) {
       setUser(data)
     } catch (error) {
       console.error(error)
+      
       if (error.response?.status === 404) {
-        setError("User not found")
+        setError("User_Not_Found")
       } else {
         setError("An error occurred while fetching user data")
       }

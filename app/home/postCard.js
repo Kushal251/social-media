@@ -191,7 +191,7 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
                   {/* OTHER USER */}
                   {!post?.isOwner && isLoggedIn && (
                     <>
-                      <button onClick={() => router.push(`/user/@${post?.user?.username}`)} className="menu-item">View Profile</button>
+                      <button onClick={() => router.push(`${post.userHide ? '/anonymous' : `/user/@${post?.user?.username}`}`)} className="menu-item">View Profile</button>
                       {/* <button onClick={() => openConfirm({
                         title: following ? "Unfollow User" : "Follow User",
                         message: `Are you sure you want to ${following ? "unfollow" : "follow"} @${post?.user?.username}?`,
