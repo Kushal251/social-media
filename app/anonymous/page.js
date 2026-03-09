@@ -3,7 +3,7 @@
 import { motion } from "motion/react"
 import { EyeOff, Shield, MessageSquare, Sparkles } from "lucide-react"
 import { GlassCard } from "@/components/landingPage/GlassCard"
-import Link from "next/link"
+
 import { useModal } from "@/context/ModalContext"
 
 export default function AnonymousPage() {

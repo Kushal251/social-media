@@ -2,9 +2,10 @@ import { prisma } from "@/prisma/lib/prisma";
 
 export default async function getTotalLikes(username) {
   if (!username) return 0;
-  const user = await prisma.user.findUnique({
-    where: { username },
-  });
+ const user = await prisma.user.findUnique({
+  where: { username },
+  select: { id: true },
+});
 
    if (!user) return 0;
   const userId = user.id;
