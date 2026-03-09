@@ -27,7 +27,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} bg-[#0B0B12] ${geistMono.variable} antialiased pt-16`}
+        className={`${geistSans.variable} bg-[#0c1014]  ${geistMono.variable} antialiased pt-16`}
         style={{backgroundColor:"#0B0B12"}}
       >
         <Sessionwrapper>

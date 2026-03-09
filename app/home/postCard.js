@@ -120,7 +120,7 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
                 </button>
                 <div className="flex flex-col">
                   <div className="flex items-center gap-1 sm:gap-2">
-                    <button disabled={post?.userHide} onClick={() => router.push(`/user/@${post?.user?.username}`)} className="text-[12px] sm:text-sm font-semibold text-[#dbdcdf] hover:text-purple-400 transition cursor-pointer">
+                    <button disabled={post?.userHide} onClick={() => router.push(`/user/@${post?.user?.username}`)} className="text-[12px] sm:text-sm font-semibold text-[#dddfe6] hover:text-purple-400 transition cursor-pointer">
                       {post?.user?.username || "unknown"}
                     </button>
                     {/* follow button only for not followed  users  and annomous users can't be followed so no follow button for them  */}
@@ -252,7 +252,7 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
 
             </div>
             <p
-              className={`  text-zinc-200 text-lg font-bold whitespace-pre-line leading-relaxed `}
+              className={`  text-[#dddfe6] text-[17px] px-4 font-bold whitespace-pre-line leading-relaxed `}
             >
               {displayText}
               {isLong && !expanded && "... "}
