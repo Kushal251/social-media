@@ -380,14 +380,7 @@ export default function ProfilePage({ totalLikes }) {
                     Total {totalPosts} {totalPosts === 1 ? "Post" : "Posts"}
                   </span>
                 </div>
-                 {postLoading && (
-                  <>
-                    <PostSkeleton />
-                    <PostSkeleton />
-                    <PostSkeleton />
-
-                  </>
-                )}
+                 
                 {posts.length === 0 && !postLoading ? (
                   <EmptyFeedCard /> 
                  
@@ -402,7 +395,14 @@ export default function ProfilePage({ totalLikes }) {
                 )}
 
                 <div ref={loaderRef} className="h-10" />
-               
+               {postLoading && (
+                  <>
+                    <PostSkeleton />
+                    <PostSkeleton />
+                    <PostSkeleton />
+
+                  </>
+                )}
 
               </div>
             )}

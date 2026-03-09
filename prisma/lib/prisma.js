@@ -7,6 +7,9 @@ const pool = new Pool({
   ssl: {
     rejectUnauthorized: false,
   },
+  max: 5, // limit number of clients
+  idleTimeoutMillis: 10000,
+  connectionTimeoutMillis: 5000,
 })
 
 const adapter = new PrismaPg(pool)

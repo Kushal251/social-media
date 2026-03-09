@@ -351,13 +351,7 @@ export default function UserProfile({ totalLikes }) {
                     Total {totalPosts} {totalPosts === 1 ? "Post" : "Posts"}
                   </span>
                 </div>
-                {postLoading && (
-                  <>
-                    <PostSkeleton />
-                    <PostSkeleton />
-                    <PostSkeleton />
-                  </>
-                )}
+                
 
                 {posts.length === 0 && !postLoading && (
                   <div className="w-full flex flex-col gap-2 justify-center rounded-lg sm:rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md p-4 text-center">
@@ -379,6 +373,13 @@ export default function UserProfile({ totalLikes }) {
                   )
                 })}
                 <div ref={loaderRef} className="h-10" />
+                {postLoading && (
+                  <>
+                    <PostSkeleton />
+                    <PostSkeleton />
+                    <PostSkeleton />
+                  </>
+                )}
                 
               </div>
             )}
