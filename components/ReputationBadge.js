@@ -1,6 +1,7 @@
 "use client"
 
 import { UserIcon } from "lucide-react";
+import Image from "next/image";
 
 export const ReputationBadge = ({ score, size = "lg", imagesrc }) => {
   
@@ -13,22 +14,23 @@ export const ReputationBadge = ({ score, size = "lg", imagesrc }) => {
   , xxl: "w-24 h-24 "
   };
 
-
+ 
+ 
 
   return (
-    <div className={`relative rounded-full sm:p-[2px] ${sizes[size]} flex items-center justify-center bg-[#0B0B12]`}>
-      <div className="w-full h-full rounded-full overflow-hidden">
+    <div className={`relative rounded-full sm:p-[2px] ${sizes[size]}  ${imagesrc ? "": "border border-gray-500"} flex items-center justify-center bg-[#0B0B12]`}>
+      <div className=" min-w-11 min-h-11 w-full h-full rounded-full overflow-hidden">
         {imagesrc ? (
-          <img
+          <Image
             src={imagesrc}
-            alt="Profile"
-           
+            alt="https://res.cloudinary.com/dsb5aq7d2/image/upload/v1773067361/profile_lmv1ym.jpg"
+             fill
             className="w-full h-full rounded-full object-cover"
           />
 
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-zinc-500 text-sm">
-            <UserIcon className="w-6 h-6" />
+          <div className="w-full h-full flex items-center   justify-center text-zinc-500 text-sm">
+            <UserIcon className="w-8 h-8 " />
           </div>
         )}
       </div>

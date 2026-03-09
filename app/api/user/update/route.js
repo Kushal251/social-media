@@ -37,7 +37,7 @@ export async function PUT(req) {
     }
     // college info enum chack
     const validColleges = ["UIT", "SOIT", "Other"];
-    const validBranches = ["CSE", "IT", "ECE", "EX", "ME", "CE", 'PCT', "Soit", "Other"];
+    const validBranches = ["CSE", "IT", "ECE", "EX", "MECH", "CIVIL", 'PCT', "Soit", "Other"];
     const validYears = ["1st", "2nd", "3rd", "4th", "Other"];
     if (collegeInfo) {
       const { college, branch, year } = collegeInfo;

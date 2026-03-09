@@ -22,6 +22,7 @@ import { PostSkeleton } from '@/components/skeletons/PostSkeleton';
 import { ProfileHeaderSkeleton } from '@/components/skeletons/ProfileHeaderSkeleton';
 import { EmptyFeedCard } from '@/components/profile/EmptyFeedCard';
 import BearBadge from '@/components/bedges/BearBadge';
+import { ReputationBadge } from '@/components/ReputationBadge';
 
 // --- Sub-components ---
 
@@ -292,7 +293,7 @@ export default function ProfilePage({ totalLikes }) {
               <div className="sm:px-4 sm:pb-8  flex flex-col px-2 py-2   gap-4 items-start sm:mt-5">
                 <div className='w-full  flex flex-col  gap-4 md:gap-6 self-start'>
                   <div className='flex gap-4  w-full '>
-                    <ReputationRing score={92} imagesrc={optimizedImage || null} size="xxl" className={' mt-4 sm:mt-2 ml-2'} />
+                    <ReputationBadge score={92} imagesrc={optimizedImage || null} size="xxl" className={' mt-4 sm:mt-2 ml-2'} />
                     <div className="flex flex-1 self-end md:self-center flex-col max-sm:px-2 gap-2">
                       <div className='w-full sm:mx-auto  max-w-120 mx-0   flex justify-between gap-4 sm:gap-8   '>
                         <h1 className=" text-[16px]   sm:text-xl font-semibold sm:font-bold text-white flex items-center gap-0">

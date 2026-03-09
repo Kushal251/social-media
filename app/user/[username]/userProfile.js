@@ -19,6 +19,7 @@ import { ProfileHeaderSkeleton } from '@/components/skeletons/ProfileHeaderSkele
 import { PostSkeleton } from '@/components/skeletons/PostSkeleton';
 import { useModal } from '@/context/ModalContext';
 import BearBadge from '@/components/bedges/BearBadge';
+import { ReputationBadge } from '@/components/ReputationBadge';
 
 // --- Sub-components ---
 
@@ -106,9 +107,9 @@ export default function UserProfile({ totalLikes }) {
       setUserLoading(false)
     }
   }
-  useEffect(() => {
-    fetchUser()
-  }, [])
+ useEffect(() => {
+  fetchUser()
+}, [username])
   // Fetch user posts with pagination
 
   const fetchUserPosts = async () => {
@@ -231,10 +232,8 @@ export default function UserProfile({ totalLikes }) {
       console.error(err)
     }
   }
-  const optimizedImage = user?.image?.replace(
-    "/upload/",
-    "/upload/w_300,h_300,c_fill,f_auto,q_auto/"
-  )
+  
+  
   if (error) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#0B0B12] text-zinc-100 font-inter">
@@ -266,7 +265,7 @@ export default function UserProfile({ totalLikes }) {
               <div className="sm:px-4 sm:pb-8  flex flex-col px-2 py-2   gap-2 sm:gap-4 items-start sm:mt-5">
                 <div className='w-full  flex flex-col  gap-4 md:gap-6 self-start'>
                   <div className='flex gap-4 sm:gap-4 w-full '>
-                    <ReputationRing score={92} imagesrc={optimizedImage || null} size="xxl" className={' mt-4 sm:mt-2 ml-2'} />
+                    <ReputationBadge score={92} imagesrc={user?.image || null} size="xxl" className={' mt-4 sm:mt-2 ml-2'} />
                     <div className="flex flex-1 cursor-default self-end md:self-center flex-col max-sm:px-2 gap-2">
                       <div className='w-full sm:mx-auto  max-w-120 mx-0   flex justify-between gap-4 sm:gap-8   '>
                         <h1 className=" text-[16px]   sm:text-xl font-semibold sm:font-bold  text-white flex items-center gap-0">
