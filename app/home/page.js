@@ -24,16 +24,11 @@ async function Homepage() {
   return (
     <div className="min-h-screen   text-zinc-100 font-inter">
 
-      <div className=" max-w-7xl mx-auto pt-0  sm:px-2  gap-2 md:gap-8">
+      <div className=" max-w-7xl mx-auto pt-0  sm:px-2  gap-0 md:gap-8">
         {/* Center Feed */}
         <main className=" pb-24 md:pb-0">
-         
-
-
              <UserFeed />
-           
             <SuggestedSection activeUsers={activeUsers} viewerFollowingIds={viewerFollowingIds} />
-        
         </main>
       </div>
 

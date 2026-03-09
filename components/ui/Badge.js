@@ -11,11 +11,13 @@ export default function Badge({ children, color = "purple" }) {
       className={`
         px-2.5 py-0.5
         text-xs
-        rounded-full
+        rounded-md
+
         border
         backdrop-blur-sm
-        font-medium
-        ${colors[color]}
+        font-bold
+        text-center
+        ${colors[color]}\
       `}
     >
       {children}

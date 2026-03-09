@@ -81,8 +81,8 @@ export default function UserFeed() {
     }
 
     return (
-        <div className="space-y-4 flex flex-col  max-w-[640px] mx-auto ">
-            <div className=" max-w-4xl  flex   mb-6 mt-1">
+        <div className=" space-y-4 flex flex-col  max-w-[640px] mx-auto ">
+            <div className=" max-w-4xl  flex   mb-6 mt-1 mr-2">
                 <div className="flex ml-auto gap-2  ">
                     <button onClick={() => openCreate("create")} className="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-full text-sm font-medium active:scale-95 transition-transform delays-79">
                         Create Post

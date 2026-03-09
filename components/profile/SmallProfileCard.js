@@ -17,15 +17,15 @@ export const SmallProfileCard = ({
   return (
     <div
     
-      className="p-4 flex flex-col cursor-pointer min-w-37 lg:min-w-45 items-center  justify-between bg-[#1b1b30] rounded-lg sm:rounded-2xl    gap-3 border-white/10 hover:border-purple-500/40 transition"
+      className="p-4 flex flex-col cursor-pointer min-w-37 lg:min-w-45 items-center  justify-between bg-[#282933]/50 rounded-lg sm:rounded-2xl    gap-2 border-white/10 hover:border-purple-500/40 transition"
       onClick={() => router.push(`/user/@${username}`)}
     >
       
-       <ReputationBadge score={100} size="xl" imagesrc={image}/>
+       <ReputationBadge score={100} size="xxl" imagesrc={image}/>
       
 
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-white truncate">
+        <p className="text-xs sm:text-sm font-semibold text-white truncate">
          {name}
         </p>
         {/* <p className="text-xs text-gray-400">

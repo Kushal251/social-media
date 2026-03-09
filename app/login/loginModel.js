@@ -22,6 +22,9 @@ export default function LoginModal({ isOpen, onClose }) {
             setShow(true)
         }
       }, [])
+    if(session) {
+        return null
+    }
 
   return (
     <AnimatePresence>

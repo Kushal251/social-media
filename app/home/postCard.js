@@ -95,21 +95,21 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
-      className="mb-5"
+      className="max-sm:mb-0"
 
     >
       <GlassCard
-        className=" px-0 py-4  border max-sm:rounded-none  border-white/5 hover:scale-102 transition-all duration-300 overflow-hidden"
+        className=" px-0 py-3 border-0 max-sm:rounded-none  hover:scale-102 transition-all duration-300 overflow-hidden"
         hoverEffect={false}
       >
         <div className="flex  flex-col gap-2">
           {/* Header */}
-          <div className="flex px-4 items-start justify-between gap-2">
+          <div className="flex px-4 items-start justify-between ">
             <div className="flex flex-col gap-2">
 
               {/* Name + Anonymous */}
 
-              <div className="flex items-center  gap-2">
+              <div className="flex items-center gap-2 ">
                 {/* Avatar */}
                 <button disabled={post?.userHide} onClick={() => router.push(`/user/@${post?.user?.username}`)} className="flex-shrink-0 cursor-pointer">
                   <ReputationBadge
@@ -119,13 +119,13 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
                   />
                 </button>
                 <div className="flex flex-col">
-                  <div className="flex items-center gap-2">
-                    <button disabled={post?.userHide} onClick={() => router.push(`/user/@${post?.user?.username}`)} className="text-sm font-semibold text-[#dbdcdf] hover:text-purple-400 transition cursor-pointer">
-                      {post?.user?.name}
+                  <div className="flex items-center gap-1 sm:gap-2">
+                    <button disabled={post?.userHide} onClick={() => router.push(`/user/@${post?.user?.username}`)} className="text-[12px] sm:text-sm font-semibold text-[#dbdcdf] hover:text-purple-400 transition cursor-pointer">
+                      {post?.user?.username || "unknown"}
                     </button>
                     {/* follow button only for not followed  users  and annomous users can't be followed so no follow button for them  */}
                     {!post?.userHide && post?.userId !== session?.user?.id && !isFollowing && (
-                      <div className="max-w-40   scale-80 flex items-center gap-4  justify-center ">
+                      <div className="max-w-40   scale-80 flex items-center gap-2 sm:gap-4  justify-center ">
                         <span className=" italic text-zinc-400">•</span>
                         <FollowButton
                           username={post?.user?.username}
@@ -146,7 +146,7 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
                   </div>
                   {/* Meta */}
                   <span className="text-[10px] cursor-context-menu sm:text-xs font-light  text-[#676869] sm:mt-0.3">
-                    @{post?.user?.username || "unknown"} • posted {formatPostTime(post.createdAt)}
+                    {formatPostTime(post.createdAt)}
                   </span>
                 </div>
 
@@ -202,7 +202,7 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
                       <button onClick={() => openConfirm({
                         title: "Report User",
                         message: "Are you sure you want to report this user?",
-                        onConfirm: () => (alert("User reported"))
+                        onConfirm: () => ("")
                       })} className="menu-item text-red-400">Report</button>
                       {/* <button className="menu-item text-red-400">Block</button> */}
                       {/* <button className="menu-item">Copy Link</button> */}
@@ -230,8 +230,29 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
 
           {/* Post Content */}
           <div className="w-full min-h-35  space-y-1 bg-black/50 px-4 py-2 ">
+            <div className="flex gap-2  flex-wrap">
+
+              {post.showBranch && post.user?.branch && (
+                <Badge color="purple">
+                  {post?.user?.branch}
+                </Badge>
+              )}
+
+              {post.showYear && post.user?.year && (
+                <Badge color="blue">
+                  {post?.user?.year} Year
+                </Badge>
+              )}
+
+              {post.showCollege && post.user?.college && (
+                <Badge color="emerald">
+                  {post?.user?.college}
+                </Badge>
+              )}
+
+            </div>
             <p
-              className={`  text-zinc-200 text-lg font-bold whitespace-pre-line leading-relaxed break-words`}
+              className={`  text-zinc-200 text-lg font-bold whitespace-pre-line leading-relaxed `}
             >
               {displayText}
               {isLong && !expanded && "... "}
@@ -251,7 +272,7 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
 
 
           {/* Divider */}
-          <div className="px-4 pt-2  border-t border-white/5 flex items-center justify-between">
+          <div className="px-4 pt-2   flex items-center justify-between">
 
             < div className="  flex items-center gap-6 sm:gap-8" >
 
@@ -265,7 +286,7 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
                     }`}
                 >
                   <ThumbsUp
-                    className={`w-4 h-4 ${post?.userReaction === "LIKE" ? "fill-purple-500" : ""
+                    className={`w-5 h-5 ${post?.userReaction === "LIKE" ? "fill-purple-500" : ""
                       }`}
                   />
                   <span>{post?.likes}</span>
@@ -278,7 +299,7 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
                     }`}
                 >
                   <ThumbsDown
-                    className={`w-4 h-4 ${post?.userReaction === "DISLIKE" ? "fill-purple-500" : ""
+                    className={`w-5 h-5 ${post?.userReaction === "DISLIKE" ? "fill-purple-500" : ""
                       }`}
                   />
                   {/* <span>{post?.dislikes}</span> */}
@@ -289,30 +310,10 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
 
               {/* Comment */}
               < button onClick={() => router.push(`/post/${post.id}`)} className="flex items-center gap-1.5 text-sm text-[#dbdcdf] hover:text-blue-500 transition cursor-pointer" >
-                <MessageSquare className="w-4 h-4" />
+                <MessageSquare className="w-5 h-5" />
                 <span>{post?._count?.comments || 0}</span>
               </button >
-              <div className="flex gap-2  flex-wrap">
 
-                {post.showBranch && post.user?.branch && (
-                  <Badge color="purple">
-                    {post?.user?.branch}
-                  </Badge>
-                )}
-
-                {post.showYear && post.user?.year && (
-                  <Badge color="blue">
-                    {post?.user?.year}
-                  </Badge>
-                )}
-
-                {post.showCollege && post.user?.college && (
-                  <Badge color="emerald">
-                    {post?.user?.college}
-                  </Badge>
-                )}
-
-              </div>
 
             </div >
             {/* Report */}
