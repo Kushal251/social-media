@@ -1,5 +1,6 @@
 "use client"
-
+import { Share2 } from "lucide-react"
+import { toPng } from "html-to-image"
 import { motion } from "motion/react"
 import { Heart, MessageSquare, Flag, MoreHorizontal, ThumbsUp, ThumbsDown, MoreVertical } from "lucide-react"
 import { GlassCard } from "@/components/landingPage/GlassCard"
@@ -13,12 +14,14 @@ import axios from "axios"
 import PostModal from "@/components/modals/postModel"
 import { FollowButton } from "../user/followBtn"
 import Badge from "@/components/ui/Badge"
+import SharePosts from "@/components/ui/sharePosts"
 export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
   const [expanded, setExpanded] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const { data: session } = useSession()
   const menuRef = useRef(null)
   const [limit, setLimit] = useState(200)
+  const shareRef = useRef(null)
   const router = useRouter()
   // const isOwner = session?.user?.id === post?.userId 
 
@@ -81,6 +84,41 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
       }
     } catch (error) {
       alert("An error occurred while deleting the post")
+    }
+  }
+  const handleShare = async () => {
+    try {
+
+      if (!shareRef.current) return
+      const dataUrl = await toPng(shareRef.current, {
+        pixelRatio: 5
+      })
+
+
+      const file = await (await fetch(dataUrl)).blob()
+
+      const shareFile = new File([file], "unseen-post.png", { type: "image/png" })
+
+      if (navigator.share && navigator.canShare?.({ files: [shareFile] })) {
+
+        await navigator.share({
+          title: "Unseen Post",
+          text: "Check this post on Unseen",
+          files: [shareFile],
+        })
+
+      } else {
+
+        await navigator.clipboard.writeText(
+          `${window.location.origin}/post/${post.id}`
+        )
+
+        alert("Link copied to clipboard")
+
+      }
+
+    } catch (err) {
+      console.error(err)
     }
   }
 
@@ -313,6 +351,12 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
                 <MessageSquare className="w-5 h-5" />
                 <span>{post?._count?.comments || 0}</span>
               </button >
+              <button
+                onClick={handleShare}
+                className="flex items-center gap-1.5 text-sm text-[#dbdcdf] hover:text-purple-500 transition"
+              >
+                <Share2 className="w-5 h-5" />
+              </button>
 
 
             </div >
@@ -323,7 +367,10 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
         </div>
 
       </GlassCard>
-
+      {/* Share Card (hidden) */}
+      <div className="fixed -left-[9999px] top-0">
+      <SharePosts post={post} shareRef={shareRef} />
+      </div>
     </motion.div >
   )
 }

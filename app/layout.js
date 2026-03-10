@@ -26,17 +26,18 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
+     
       <body
         className={`${geistSans.variable} bg-[#0c1014]  ${geistMono.variable} antialiased pt-16`}
-        style={{backgroundColor:"#0B0B12"}}
+        style={{ backgroundColor: "#0B0B12" }}
       >
         <Sessionwrapper>
-         
+
           <ModalProvider>
-              <Navbar />
-              <InstagramWarning />
-                {children} 
-              <Footer />
+            <Navbar />
+            <InstagramWarning />
+            {children}
+            <Footer />
           </ModalProvider>
 
         </Sessionwrapper>
