@@ -1,5 +1,5 @@
 "use client"
-import { Share2 } from "lucide-react"
+import { Forward, MessageCircle, Share2 } from "lucide-react"
 import { toPng } from "html-to-image"
 import { motion } from "motion/react"
 import { Heart, MessageSquare, Flag, MoreHorizontal, ThumbsUp, ThumbsDown, MoreVertical } from "lucide-react"
@@ -290,7 +290,7 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
 
             </div>
             <p
-              className={`  text-[#dddfe6] text-[17px] px-4 font-bold whitespace-pre-line leading-relaxed `}
+              className={`  text-[#dddfe6] text-lg px-4 font-extrabold whitespace-pre-line leading-relaxed `}
             >
               {displayText}
               {isLong && !expanded && "... "}
@@ -310,11 +310,11 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
 
 
           {/* Divider */}
-          <div className="px-4 pt-2   flex items-center justify-between">
+          <div className="px-5 pt-2   flex items-center justify-between">
 
             < div className="  flex items-center gap-6 sm:gap-8" >
 
-              <div className="flex items-center gap-4 sm:gap-6">
+            
                 {/* Like */}
                 < button
                   onClick={() => isLoggedIn ? handleReaction(post.id, "LIKE") : openLogin()}
@@ -344,18 +344,18 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
                 </button >
 
 
-              </div>
+              
 
               {/* Comment */}
               < button onClick={() => router.push(`/post/${post.id}`)} className="flex items-center gap-1.5 text-sm text-[#dbdcdf] hover:text-blue-500 transition cursor-pointer" >
-                <MessageSquare className="w-5 h-5" />
+                <MessageCircle className="w-5 h-5" />
                 <span>{post?._count?.comments || 0}</span>
               </button >
               <button
                 onClick={handleShare}
                 className="flex items-center gap-1.5 text-sm text-[#dbdcdf] hover:text-purple-500 transition"
               >
-                <Share2 className="w-5 h-5" />
+                <Forward className="w-7 h-7" />
               </button>
 
 

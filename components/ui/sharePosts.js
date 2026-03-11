@@ -11,11 +11,18 @@ const bangers = Bangers({
     subsets: ["latin"],
 })
 export default function SharePosts({ post, shareRef }) {
+    const getTextSize = (text) => {
+        const length = text.length
 
+        if (length < 80) return "text-2xl"
+        if (length < 150) return "text-xl"
+        if (length < 250) return "text-lg"
+        return "text-lg"
+    }
     return (
-        <div  ref={shareRef} className='p-8 w-[470px] bg-white flex justify-center'>
+        <div ref={shareRef} className='p-8 w-[470px] max-h-[520px] bg-white flex justify-center'>
             <div
-                
+
                 className=" w-full rounded-3xl overflow-hidden   bg-zinc-950 border border-purple-500/20 shadow-2xl "
             >
 
@@ -31,36 +38,38 @@ export default function SharePosts({ post, shareRef }) {
                 </div>
 
                 {/* body */}
-                <div className="p-6 text-center">
+                <div className="py-1 px-3 text-center flex flex-col justify-center  overflow-hidden">
 
-                    <div className="flex justify-center gap-2 mb-3">
+                    <div className="flex  justify-center gap-2 mb-3">
 
                         {post.showBranch && (
-                            <span className="px-3 py-1 text-xs font-semibold rounded-full bg-purple-500/20 text-purple-300">
+                            <span className="px-3 py-1 text-[16px] font-semibold rounded-full bg-purple-500/20 text-purple-300">
                                 {post?.user?.branch}
                             </span>
                         )}
 
                         {post.showYear && (
-                            <span className="px-3 py-1 text-nowrap text-xs font-semibold rounded-full bg-blue-500/20 text-blue-300">
+                            <span className="px-3 py-1 text-nowrap text-[16px] font-semibold rounded-full bg-blue-500/20 text-blue-300">
                                 {post?.user?.year} Year
                             </span>
                         )}
 
                     </div>
-
-                    <p className="text-xl font-extrabold text-gray-200 leading-relaxed whitespace-pre-line">
+                    <p className={`${getTextSize(post.content)} font-extrabold text-gray-200 leading-relaxed`}>
                         {post.content}
                     </p>
 
-                    <div className="text-3xl mt-4">
-                        💜
+                    <div className="text-3xl ">
+                      {post.content.length > 180 ? <div>
+                        <span className="text-sm text-gray-400">#unseenpost.me </span><br />
+                       
+                      </div> : "💜"}
                     </div>
 
                 </div>
 
                 {/* footer */}
-                <div className="text-center font-bold pb-6 text-purple-400 ">
+                <div className={` ${post.content.length > 180 ? 'hidden' : 'text-center'} font-bold pb-6 text-purple-400 `}>
                     Got something to say? <br />
                     Post anonymously on <br />
                     <span className={`font-extrabold ${anton.className}`}> unseenpost.me </span>
