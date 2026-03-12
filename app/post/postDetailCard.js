@@ -6,7 +6,8 @@ import {
   ThumbsDown,
   MoreHorizontal,
   MessageSquare,
-  Flag
+  Flag,
+  Forward
 } from "lucide-react"
 import { GlassCard } from "@/components/landingPage/GlassCard"
 import { ReputationBadge } from "../../components/ReputationBadge"
@@ -17,6 +18,8 @@ import { useSession } from "next-auth/react"
 import { useModal } from "@/context/ModalContext"
 import axios from "axios"
 import PostModal from "@/components/modals/postModel"
+import SharePosts from "@/components/ui/sharePosts"
+import { toPng } from "html-to-image"
 
 export default function PostDetailCard({ post }) {
   const { data: session } = useSession()
@@ -31,6 +34,8 @@ export default function PostDetailCard({ post }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef(null)
   const isLoggedIn = !!session?.user
+  const [sharing, setSharing] = useState(false)
+  const shareRef = useRef(null)
 
   // Close menu outside click
   useEffect(() => {
@@ -80,12 +85,52 @@ export default function PostDetailCard({ post }) {
 
 
 
+
     try {
       await axios.post(`/api/post/${post.id}/reaction`, { type })
     } catch (err) {
       console.error(err)
     } finally {
       setReactionLoading(false)
+    }
+  }
+  const handleShare = async () => {
+    try {
+      setSharing(true)
+
+      if (!shareRef.current) return
+      const dataUrl = await toPng(shareRef.current, {
+        pixelRatio: 5
+      })
+
+
+      const file = await (await fetch(dataUrl)).blob()
+
+      const shareFile = new File([file], "unseen-post.png", { type: "image/png" })
+
+      if (navigator.share && navigator.canShare?.({ files: [shareFile] })) {
+
+        await navigator.share({
+          title: "Unseen Post",
+          text: "Check this post on Unseen",
+          files: [shareFile],
+        })
+
+      } else {
+
+        await navigator.clipboard.writeText(
+          `${window.location.origin}/post/${post.id}`
+        )
+
+        alert("Link copied to clipboard")
+
+      }
+
+    } catch (err) {
+      console.error(err)
+
+    } finally {
+      setSharing(false)
     }
   }
 
@@ -242,12 +287,12 @@ export default function PostDetailCard({ post }) {
                 <button
                   onClick={() => handleReaction("LIKE")}
                   disabled={reactionLoading}
-                  className={`flex items-center gap-1.5 transition ${liked
+                  className={`flex items-center active:bg-gray-500 rounded-full p-2 gap-1.5 transition ${liked
                     ? "text-purple-500"
                     : "text-zinc-500 hover:text-purple-500"
                     }`}
                 >
-                  
+
                   <ThumbsUp
                     className={`w-5 h-5 ${liked
                       ? "fill-purple-500"
@@ -261,7 +306,7 @@ export default function PostDetailCard({ post }) {
                 <button
                   onClick={() => handleReaction("DISLIKE")}
                   disabled={reactionLoading}
-                  className={`flex items-center gap-1.5 transition ${disliked
+                  className={`flex items-center active:bg-gray-500 rounded-full p-2 gap-1.5 transition ${disliked
                     ? "text-purple-500"
                     : "text-zinc-500 hover:text-purple-500"
                     }`}
@@ -279,6 +324,17 @@ export default function PostDetailCard({ post }) {
                   <MessageSquare className="w-5 h-5" />
                   <span>{post._count?.comments || 0}</span>
                 </div>
+                <button
+                  onClick={handleShare}
+                  className="flex items-center gap-1.5 text-sm text-[#dbdcdf] hover:text-purple-500 transition active:bg-gray-500 rounded-full p-2"
+                >
+                  {sharing ? (
+                    <div className="w-5 h-5 border-2 border-purple-500 border-t-transparent rounded-full animate-spin"></div>
+                  ) : (
+                    <Forward className="w-7 h-7" />
+                  )}
+                </button>
+
               </div>
 
               {/* Report Icon */}
@@ -289,6 +345,9 @@ export default function PostDetailCard({ post }) {
           </div>
         </GlassCard>
       </motion.div>
+      <div className="fixed -left-[9999px] top-0">
+        <SharePosts post={post} shareRef={shareRef} />
+      </div>
 
       {openEdit && (
         <PostModal

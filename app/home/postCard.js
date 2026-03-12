@@ -30,7 +30,7 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
   const { openLogin, openConfirm, openCreate } = useModal()
 
   const [following, setFollowing] = useState(isFollowing)
-
+  const [sharing, setSharing] = useState(false)
 
 
 
@@ -88,6 +88,7 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
   }
   const handleShare = async () => {
     try {
+      setSharing(true)
 
       if (!shareRef.current) return
       const dataUrl = await toPng(shareRef.current, {
@@ -119,6 +120,9 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
 
     } catch (err) {
       console.error(err)
+
+    } finally {
+      setSharing(false)
     }
   }
 
@@ -314,48 +318,52 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
 
             < div className="  flex items-center gap-6 sm:gap-8" >
 
-            
-                {/* Like */}
-                < button
-                  onClick={() => isLoggedIn ? handleReaction(post.id, "LIKE") : openLogin()}
-                  className={`flex items-center gap-1.5 text-sm transition ${post?.userReaction === "LIKE"
-                    ? "text-purple-500"
-                    : "text-[#dbdcdf] hover:text-purple-500"
+
+              {/* Like */}
+              < button
+                onClick={() => isLoggedIn ? handleReaction(post.id, "LIKE") : openLogin()}
+                className={`flex active:bg-gray-500 rounded-full p-2 items-center gap-1.5 text-sm transition ${post?.userReaction === "LIKE"
+                  ? "text-purple-500"
+                  : "text-[#dbdcdf] hover:text-purple-500"
+                  }`}
+              >
+                <ThumbsUp
+                  className={`w-5 h-5 ${post?.userReaction === "LIKE" ? "fill-purple-500" : ""
                     }`}
-                >
-                  <ThumbsUp
-                    className={`w-5 h-5 ${post?.userReaction === "LIKE" ? "fill-purple-500" : ""
-                      }`}
-                  />
-                  <span>{post?.likes}</span>
-                </button >
-                < button
-                  onClick={() => isLoggedIn ? handleReaction(post.id, "DISLIKE") : openLogin()}
-                  className={`flex items-center gap-1.5 text-sm transition ${post?.userReaction === "DISLIKE"
-                    ? "text-purple-500"
-                    : "text-[#dbdcdf] hover:text-purple-500"
+                />
+                <span>{post?.likes}</span>
+              </button >
+              < button
+                onClick={() => isLoggedIn ? handleReaction(post.id, "DISLIKE") : openLogin()}
+                className={`flex active:bg-gray-500 rounded-full p-2 items-center gap-1.5 text-sm transition ${post?.userReaction === "DISLIKE"
+                  ? "text-purple-500"
+                  : "text-[#dbdcdf] hover:text-purple-500"
+                  }`}
+              >
+                <ThumbsDown
+                  className={`w-5 h-5 ${post?.userReaction === "DISLIKE" ? "fill-purple-500" : ""
                     }`}
-                >
-                  <ThumbsDown
-                    className={`w-5 h-5 ${post?.userReaction === "DISLIKE" ? "fill-purple-500" : ""
-                      }`}
-                  />
-                  {/* <span>{post?.dislikes}</span> */}
-                </button >
+                />
+                {/* <span>{post?.dislikes}</span> */}
+              </button >
 
 
-              
+
 
               {/* Comment */}
-              < button onClick={() => router.push(`/post/${post.id}`)} className="flex items-center gap-1.5 text-sm text-[#dbdcdf] hover:text-blue-500 transition cursor-pointer" >
+              < button onClick={() => router.push(`/post/${post.id}`)} className="flex active:bg-gray-500 rounded-full p-2 items-center gap-1.5 text-sm text-[#dbdcdf] hover:text-blue-500 transition cursor-pointer" >
                 <MessageCircle className="w-5 h-5" />
                 <span>{post?._count?.comments || 0}</span>
               </button >
               <button
                 onClick={handleShare}
-                className="flex items-center gap-1.5 text-sm text-[#dbdcdf] hover:text-purple-500 transition"
+                className="flex items-center gap-1.5 text-sm text-[#dbdcdf] hover:text-purple-500 transition active:bg-gray-500 rounded-full p-2"
               >
-                <Forward className="w-7 h-7" />
+                {sharing ? (
+                  <div className="w-5 h-5 border-2 border-purple-500 border-t-transparent rounded-full animate-spin"></div>
+                ) : (
+                  <Forward className="w-7 h-7" />
+                )}
               </button>
 
 
@@ -369,7 +377,7 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
       </GlassCard>
       {/* Share Card (hidden) */}
       <div className="fixed -left-[9999px] top-0">
-      <SharePosts post={post} shareRef={shareRef} />
+        <SharePosts post={post} shareRef={shareRef} />
       </div>
     </motion.div >
   )
