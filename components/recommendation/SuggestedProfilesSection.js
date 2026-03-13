@@ -8,7 +8,7 @@ export const SuggestedProfilesSection = ({
   if (!users?.length) return null
 
   return (
-    <div className="space-y-2 mb-6 mx-auto max-w-4xl px-4 bg-black/20 rounded-xl py-4">
+    <div className="space-y-2 mb-6 mx-auto max-w-3xl px-4 bg-black/20 rounded-xl py-4">
       <h2 className="text-sm font-semibold text-gray-300">
         You might to know
       </h2>

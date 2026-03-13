@@ -133,6 +133,10 @@ export default function PostDetailCard({ post }) {
       setSharing(false)
     }
   }
+  // scroll to top on post change
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [post.id]);
 
   return (
     <>

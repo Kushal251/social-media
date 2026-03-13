@@ -30,7 +30,7 @@ export default function NotificationsPage({ notifications }) {
            
              {/* clear all notifications button */}
                 <button onClick={handleClearNotifications} disabled={loading} className={`px-3 py-1 text-sm my-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 transition text-white self-end ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}>
-                    Clear all
+                    {loading ? 'Clearing...' : 'Clear all'}
                 </button>
 
             <NotificationList notifications={notificationsList} />

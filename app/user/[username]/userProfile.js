@@ -234,19 +234,7 @@ export default function UserProfile({ totalLikes }) {
   }
   
   
-  if (error) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#0B0B12] text-zinc-100 font-inter">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold mb-4">{error}</h1>
-          <Link href="/home" className="inline-flex items-center gap-2 text-zinc-500 hover:text-white transition-colors text-sm font-medium">
-            <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-            Back to Feed
-          </Link>
-        </div>
-      </div>
-    )
-  }
+ 
   return (
     <div className="min-h-screen bg-[#0B0B12] text-zinc-100 font-inter pb-6">
 

@@ -143,16 +143,6 @@ export default function SuggestedSection({ activeUsers,viewerFollowingIds }) {
 
       {/* Posts List */}
       <div className="space-y-4  max-w-[640px] mx-auto ">
-        
-        {posts.length === 0 && !loading && (
-          <>
-           <PostSkeleton/>
-            <PostSkeleton/>
-            <PostSkeleton/>
-
-          </>
-          
-        )}
         {posts.map((post) => {
 
           const isFollowing = followingsIds.current.includes(post?.user?.id);

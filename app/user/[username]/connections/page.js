@@ -86,9 +86,9 @@ export default async function ConnectionsPage({ params }) {
     const activeUsers = await getWeeklyActiveUsers(10, viewerFollowingIds)
     return (
         <div className="max-w-3xl min-h-screen w-full mx-auto px-4 py-6">
-            <h1 className="text-xl font-bold text-white mb-4">
+            {/* <h1 className="text-xl font-bold text-white mb-4">
                 Connections
-            </h1>
+            </h1> */}
 
             <ConnectionsTabs
                 mutuals={mutuals}

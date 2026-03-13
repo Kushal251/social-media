@@ -176,8 +176,6 @@ export default async function PostPage({ params, searchParams }) {
   }
   
   
- 
-  
   return (
     <div className="px-2 max-w-3xl mx-auto py-3 space-y-2">
       <Link href="/home" className="flex text-sm items-center text-gray-400">
