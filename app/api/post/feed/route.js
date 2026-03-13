@@ -5,7 +5,7 @@ import { NextResponse } from "next/server"
 
 export async function GET(req) {
   const { searchParams } = new URL(req.url)
-  const tenDaysAgo = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000)
+  const tenDaysAgo = new Date(Date.now() - 20 * 24 * 60 * 60 * 1000)
   const page = parseInt(searchParams.get("page") || "0")
   const take = 20
 

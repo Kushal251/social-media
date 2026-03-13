@@ -35,9 +35,12 @@ export default function SuggestedSection({ activeUsers,viewerFollowingIds }) {
         }
       )
 
-      if (data.posts.length < 50) {
+      if (data.posts.length < 20) {
         setHasMore(false)
       }
+
+      console.log(data.posts);
+      
 
 
       setPosts(prev => {
@@ -159,9 +162,10 @@ export default function SuggestedSection({ activeUsers,viewerFollowingIds }) {
         })}
         {loading && (
         //  loading animated rotating dots
-          <div className="flex items-center justify-center py-4">
-            <div className="w-8 h-8 border-4 border-purple-600 border-dashed rounded-full animate-spin"></div>
-          </div>
+          <>
+           <PostSkeleton/>
+          </>
+          
         )}
         <div ref={loaderRef} className="h-10" />
         
