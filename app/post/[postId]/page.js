@@ -13,7 +13,7 @@ export default async function PostPage({ params, searchParams }) {
   const userId = session?.user?.id || null
   const resolvedParams = await params
   const postId = resolvedParams.postId
-  const resolvedSearchParams = await searchParams
+    const resolvedSearchParams = await searchParams
   const threadId = resolvedSearchParams?.thread ?? null
   
   // 🔥 Run main queries in parallel
@@ -110,70 +110,70 @@ export default async function PostPage({ params, searchParams }) {
   }))
 
   // 🔥 Thread logic lazy optimized
-  let formattedParentComment = null
-  let formattedReplies = []
+  // let formattedParentComment = null
+  // let formattedReplies = []
 
-  if (threadId) {
-    const [parentComment, replies] = await Promise.all([
-      prisma.comment.findUnique({
-        where: { id: threadId },
-        select: {
-          id: true,
-          content: true,
-          createdAt: true,
-          userId: true,
-          likeCount: true,
-          user: {
-            select: {
-              username: true,
-              image: true,
-            },
-          },
-          _count: { select: { replies: true } },
-          reactions: userId
-            ? { where: { userId }, select: { like: true } }
-            : false,
-        },
-      }),
+  // if (threadId) {
+  //   const [parentComment, replies] = await Promise.all([
+  //     prisma.comment.findUnique({
+  //       where: { id: threadId },
+  //       select: {
+  //         id: true,
+  //         content: true,
+  //         createdAt: true,
+  //         userId: true,
+  //         likeCount: true,
+  //         user: {
+  //           select: {
+  //             username: true,
+  //             image: true,
+  //           },
+  //         },
+  //         _count: { select: { replies: true } },
+  //         reactions: userId
+  //           ? { where: { userId }, select: { like: true } }
+  //           : false,
+  //       },
+  //     }),
 
-      prisma.comment.findMany({
-        where: { parentId: threadId },
-        orderBy: { createdAt: "desc" },
-        take: 20,
-        select: {
-          id: true,
-          content: true,
-          createdAt: true,
-          userId: true,
-          likeCount: true,
-          user: {
-            select: {
-              username: true,
-              image: true,
-            },
-          },
-          _count: { select: { replies: true } },
-          reactions: userId
-            ? { where: { userId }, select: { like: true } }
-            : false,
-        },
-      }),
-    ])
+  //     prisma.comment.findMany({
+  //       where: { parentId: threadId },
+  //       orderBy: { createdAt: "desc" },
+  //       take: 20,
+  //       select: {
+  //         id: true,
+  //         content: true,
+  //         createdAt: true,
+  //         userId: true,
+  //         likeCount: true,
+  //         user: {
+  //           select: {
+  //             username: true,
+  //             image: true,
+  //           },
+  //         },
+  //         _count: { select: { replies: true } },
+  //         reactions: userId
+  //           ? { where: { userId }, select: { like: true } }
+  //           : false,
+  //       },
+  //     }),
+  //   ])
 
-    if (!parentComment) return notFound()
+  //   if (!parentComment) return notFound()
 
-    formattedParentComment = {
-      ...parentComment,
-      liked: parentComment.reactions?.[0]?.like || null,
-      reactions: undefined,
-    }
+  //   formattedParentComment = {
+  //     ...parentComment,
+  //     liked: parentComment.reactions?.[0]?.like || null,
+  //     reactions: undefined,
+  //   }
 
-    formattedReplies = replies.map(reply => ({
-      ...reply,
-      liked: reply.reactions?.[0]?.like || null,
-      reactions: undefined,
-    }))
-  }
+  //   formattedReplies = replies.map(reply => ({
+  //     ...reply,
+  //     liked: reply.reactions?.[0]?.like || null,
+  //     reactions: undefined,
+  //   }))
+  // }
   
   
   return (
@@ -187,8 +187,9 @@ export default async function PostPage({ params, searchParams }) {
 
       {threadId ? (
         <ThreadView
-          parentComment={formattedParentComment}
-          replies={formattedReplies}
+          // parentComment={formattedParentComment}
+          // replies={formattedReplies}
+          threadId={threadId}
           postId={post.id}
         />
       ) : (

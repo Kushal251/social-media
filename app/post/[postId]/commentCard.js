@@ -76,7 +76,7 @@ export default function CommentCard({ comment: initComment,loadingReaction, hand
         handleCommentreaction(comment.id)
     }
     const renderContent = (text) =>
-        text.split(/(@\w+)/g).map((part, i) =>
+        text?.split(/(@\w+)/g).map((part, i) =>
             part.startsWith("@") ? (
                 <span
                     key={i}
@@ -90,7 +90,7 @@ export default function CommentCard({ comment: initComment,loadingReaction, hand
             )
         )
     return (
-        <div key={comment.id} className={` relative w-full space-y-1  ${ deleteLoading ? "bg-zinc-600 rounded-lg animate-pulse " : ""} ${comment?.deleted ? "hidden transition delay-90" : ""} ${glow ? "ring-2 p-2 ring-purple-500/50 rounded-lg" : ""}`}>
+        <div key={comment?.id} className={` relative w-full space-y-1  ${ deleteLoading ? "bg-zinc-600 rounded-lg animate-pulse " : ""} ${comment?.deleted ? "hidden transition delay-90" : ""} ${glow ? "ring-2 p-2 ring-purple-500/50 rounded-lg" : ""}`}>
             {/* if deleteloading is true show pulse comment */}
            
             <div className='flex justify-between gap-2'>
@@ -108,7 +108,7 @@ export default function CommentCard({ comment: initComment,loadingReaction, hand
                         {!reply && (
                             <div className="flex items-center gap-2">
                                 <button disabled={comment?.userHide} className="text-sm  text-zinc-300 hover:text-purple-400 transition cursor-pointer">
-                                    {comment?.user?.name || `@${comment?.user?.username}` || "unknown"}
+                                    {`@${comment?.user?.username}` || "unknown"}
                                 </button>
                             </div>
                         )}
@@ -201,6 +201,9 @@ export default function CommentCard({ comment: initComment,loadingReaction, hand
             >
                 {reply ? "Reply" : comment?._count?.replies > 0 ? !glow ? `View ${comment._count.replies} repl${comment._count.replies > 1 ? "ies" : "y"}` : `${comment._count.replies} repl${comment._count.replies > 1 ? "ies" : "y"}` : "Reply"}
             </button>
+          
+            
+
 
         </div >
     )

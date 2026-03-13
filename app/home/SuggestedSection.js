@@ -17,7 +17,7 @@ export default function SuggestedSection({ activeUsers,viewerFollowingIds }) {
   const [hasMore, setHasMore] = useState(true)
   const loaderRef = useRef(null)
   const followingsIds = useRef(viewerFollowingIds || [])
-  const { data: session } = useSession()
+  
    
 
 
@@ -39,7 +39,7 @@ export default function SuggestedSection({ activeUsers,viewerFollowingIds }) {
         setHasMore(false)
       }
 
-      console.log(data.posts);
+      
       
 
 

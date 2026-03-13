@@ -42,7 +42,6 @@ const StatItem = ({ label, onClick, value, colorClass = "text-zinc-100" }) => (
 export default function ProfilePage({ totalLikes }) {
   const router = useRouter()
   const [activeTab, setActiveTab] = useState('Posts');
-  const [open, setOpen] = useState(false)
   const [user, setUser] = useState(null)
   const [userLoading, setUserLoading] = useState(true)
   const [postLoading, setPostLoading] = useState(false)
@@ -57,17 +56,13 @@ export default function ProfilePage({ totalLikes }) {
   const [page, setPage] = useState(0)
   const [anonymousLoading, setAnonymousLoading] = useState(false);
   const [anonymousPage, setAnonymousPage] = useState(0)
-  const isLoggedIn = !!session?.user?.username
-
-  const { openLogin } = useModal()
- 
+  const isLoggedIn = Boolean(session?.user?.username)
+  const { openLogin } = useModal();
+   
 
   // Fetch user posts with pagination
   const fetchUserPosts = async () => {
-    if (!isLoggedIn) {
-      openLogin();
-      return
-    }
+   
     if (postLoading || !hasMore) return
 
     setPostLoading(true)
@@ -137,11 +132,16 @@ export default function ProfilePage({ totalLikes }) {
     try {
 
       const res = await axios.get("/api/user/me")
-
+      
+      
       if (res.status !== 200) {
 
         throw new Error("Failed to fetch user data")
 
+      }
+      
+      if(res.status === 401){
+        notFound();
       }
 
 
@@ -150,9 +150,8 @@ export default function ProfilePage({ totalLikes }) {
 
       setUser(data)
     } catch (error) {
-      console.error(error)
-
-
+      console.log(error)
+     
     } finally {
       setUserLoading(false)
     }
@@ -201,11 +200,7 @@ export default function ProfilePage({ totalLikes }) {
     }
   }, [activeTab, anonymousHasMore, anonymousLoading])
   const handleReaction = async (postId, type) => {
-     if (!isLoggedIn) {
-      openLogin();
-      return
-    }
-
+     
     setPosts(prev =>
       prev.map(post => {
         if (post.id !== postId) return post
@@ -270,10 +265,23 @@ export default function ProfilePage({ totalLikes }) {
 
 
   const tabs = ['Posts', 'Anonymous'];
-  if(!session?.user?.username){
-     
-    return null
-  }
+  
+   if(!session?.user){
+     return (
+       <div className="min-h-screen flex items-center justify-center bg-[#0B0B12] text-zinc-100 font-inter">
+         <div className="text-center">
+           <h1 className="text-2xl font-bold mb-4">Please log in to view your profile</h1>
+           <button
+             onClick={() => openLogin()}
+             className="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded"
+           >
+             Log In
+           </button>
+         </div>
+       </div>
+     );
+
+   }
 
   return (
     <div className="min-h-screen bg-[#0B0B12] text-zinc-100 font-inter pb-6">

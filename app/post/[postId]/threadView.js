@@ -7,20 +7,37 @@ import { useRouter } from "next/navigation"
 import { ArrowBigLeft } from "lucide-react"
 import { useModal } from "@/context/ModalContext"
 import CommentCard from "./commentCard"
-import { set } from "date-fns"
+import CommentSkeleton from "@/components/skeletons/CommentSkeleton"
 
-export default function ThreadView({ parentComment, replies: initialReplies, postId }) {
+export default function ThreadView({ threadId, postId }) {
   const { data: session } = useSession()
   const router = useRouter()
   const { openLogin } = useModal()
-
-  const [replies, setReplies] = useState(initialReplies || [])
+  const [parentComment, setParentComment] = useState(null)
+  const [replies, setReplies] = useState([])
   const [loading, setLoading] = useState(false)
   const [replyContent, setReplyContent] = useState("")
   const textareaRef = useRef(null)
+  const [loadingThread, setLoadingThread] = useState(false);
   const [loadingReaction, setLoadingReaction] = useState(false);
-  
 
+  // 🔥 Lazy load thread data when threadId changes
+  useEffect(() => {
+    if (!threadId) return
+    const fetchThread = async () => {
+      try {
+        setLoadingThread(true)
+        const { data } = await axios.get(`/api/comment/thread/${threadId}`)
+        setReplies(data.replies)
+        setParentComment(data.parentComment)
+      } catch (error) {
+        console.error("Error fetching thread:", error)
+      } finally {
+        setLoadingThread(false)
+      }
+    }
+    fetchThread()
+  }, [threadId])
 
   const handleReply = async () => {
     if (!session) return openLogin()
@@ -29,7 +46,7 @@ export default function ThreadView({ parentComment, replies: initialReplies, pos
     try {
       const { data } = await axios.post("/api/comment/create", {
         postId: postId,
-        parentId: parentComment?.id,
+        parentId: threadId,
         content: replyContent,
       })
 
@@ -39,7 +56,7 @@ export default function ThreadView({ parentComment, replies: initialReplies, pos
     } catch (error) {
       console.error("Error creating reply:", error)
 
-    }finally {  
+    } finally {
       textareaRef.current?.focus()
       setLoading(false)
     }
@@ -81,13 +98,17 @@ export default function ThreadView({ parentComment, replies: initialReplies, pos
       </button>
 
       {/* Parent Comment */}
-      <CommentCard
-        comment={parentComment}
-        handleCommentreaction={handleReaction}
-        handleReply={handleReply}
-        loadingReaction={loadingReaction}
-        glow
-      />
+      {loadingThread || !parentComment ? (
+        <CommentSkeleton />
+      ) : (
+        <CommentCard
+          comment={parentComment}
+          handleCommentreaction={handleReaction}
+          handleReply={handleReply}
+          loadingReaction={loadingReaction}
+          glow
+        />
+      )}
 
       {/* Reply Input */}
       <div className="bg-zinc-900 border border-white/10 rounded-xl p-4">
@@ -111,9 +132,13 @@ export default function ThreadView({ parentComment, replies: initialReplies, pos
       </div>
 
       {/* Replies */}
-      
-        <div className="space-y-4 border-l rounded-b-3xl border-white/10 pl-4">
-          {replies.map(reply => (
+
+      <div className="space-y-4 border-l rounded-b-3xl border-white/10 pl-4">
+        {loadingThread
+          ? Array.from({ length: 2 }).map((_, i) => (
+            <CommentSkeleton key={i} reply />
+          ))
+          : replies.map(reply => (
             <CommentCard
               key={reply.id}
               comment={reply}
@@ -124,8 +149,8 @@ export default function ThreadView({ parentComment, replies: initialReplies, pos
               reply
             />
           ))}
-        </div>
-    
+      </div>
+
     </div>
   )
 }

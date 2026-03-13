@@ -55,7 +55,7 @@ export default function NotificationIcon() {
         fetchUnreadCounts();
     }, [isLoggedIn, pathname]);
 
-    console.log(unreadCounts,showPopup);
+  
     
     return (
         <button onClick={() => router.push("/notifications")} className=" relative p-2 text-zinc-400 hover:text-purple-400 transition">

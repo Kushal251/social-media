@@ -18,7 +18,7 @@ export default function UserNavbar() {
     const { data: session } = useSession();
     const username = params.username;
     const decodedUsername = decodeURIComponent(username);
-    console.log(decodedUsername);
+   
   
 
 

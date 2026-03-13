@@ -14,17 +14,39 @@ export default function CommentSection({ postId, initialComments }) {
   const handleSubmit = async () => {
     if (!session) return openLogin()
     if (!content.trim()) return  
+  
+   
      try {
       setLoading(true)
+      // create fake post so we can show it in ui without waiting for the response from server
+      const fakeComment = {
+        id: `fake-${Math.random()}`, // generate random id
+        content,
+        userId: session.user.id,
+        user:{ ...session.user , username:"posting..." },
+        createdAt: new Date(),
+        likeCount: 0,
+        replies: []
+      }
+      setComments(prev => [fakeComment, ...prev])
       const res = await axios.post("/api/comment/create", {
       postId,
       content,
     })
-    setComments(prev => [res.data, ...prev])
-    setContent("")
+      // when we get response from server we replace the fake comment with the real comment from server
+      setComments(prev => {
+        return prev.map(comment => {
+          if (comment.id === fakeComment.id) {
+            return res.data
+          }
+          return comment
+        })
+      })
+      setContent("")
       
      } catch (error) {
         console.error("Error creating comment:", error)
+
      }finally {
         setLoading(false)
      }
