@@ -7,6 +7,7 @@ import axios from 'axios';
 import { useSession } from 'next-auth/react';
 import { SuggestedProfilesSection } from '../../components/recommendation/SuggestedProfilesSection';
 import { PostSkeleton } from '@/components/skeletons/PostSkeleton';
+import useSWR from 'swr';
 // --- Page Component ---
 
 export default function SuggestedSection({ activeUsers,viewerFollowingIds }) {
@@ -59,9 +60,23 @@ export default function SuggestedSection({ activeUsers,viewerFollowingIds }) {
       setLoading(false)
     }
   }
+  const fetcher = (url) => axios.get(url, { withCredentials: true }).then(res => res.data);
+  const {data : Posts , isLoading} = useSWR(
+    "/api/post/feed?page=0",
+    fetcher,
+    {
+
+        dedupingInterval: 60000
+    }
+  );
 
   useEffect(() => {
-    fetchPosts()
+    if(Posts){
+      setPosts(Posts.posts)
+      setPage(1);
+      setHasMore(Posts.posts.length >= 20)
+      setLoading(isLoading)
+    }
   }, [])
   // Infinite scroll
   useEffect(() => {

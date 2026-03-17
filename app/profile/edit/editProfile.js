@@ -7,6 +7,7 @@ import axios from "axios"
 import { ArrowLeft } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
+import { mutate } from "swr"
 
 
 export default function EditProfileModal({ user: userdata }) {
@@ -107,8 +108,9 @@ export default function EditProfileModal({ user: userdata }) {
             if (!res.ok) {
                 throw new Error(data.error || "Something went wrong")
             }
-
-            router.push("/profile") // Redirect to profile page after successful update
+            await mutate("/api/user/me")
+            router.push("/profile")
+              // Redirect to profile page after successful update
            
 
 

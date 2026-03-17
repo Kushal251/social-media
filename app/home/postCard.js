@@ -296,17 +296,9 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
             <p
               className={`  text-[#dddfe6] text-lg px-4 font-extrabold whitespace-pre-line leading-relaxed `}
             >
-              {displayText}
-              {isLong && !expanded && "... "}
+             {post.content}
             </p>
-            {isLong && (
-              <button
-                onClick={() => setExpanded(!expanded)}
-                className="text-sm text-zinc-500 hover:text-purple-400 mt-1 transition"
-              >
-                {expanded ? "Show less" : "Read more"}
-              </button>
-            )}
+            
           </div>
 
 

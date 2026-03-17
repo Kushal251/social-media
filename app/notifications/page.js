@@ -45,14 +45,7 @@ export default async function Page() {
       },
     },
   });
-  await prisma.notification.updateMany({
-    where: {
-      receiverId: session.user.id,
-      isRead: false,
-    },
-    data: { isRead: true }
-  });
-
+ 
   return (
     <NotificationsPage notifications={notifications} />
   );

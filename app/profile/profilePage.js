@@ -1,28 +1,18 @@
 "use client"
 import { motion } from 'motion/react';
-import {
-  Eye, Search, Bell, Star, MessageSquare, UserPlus,
-  Flag, MoreVertical, MoreHorizontal, Calendar, User as UserIcon,
-  Award, TrendingUp, Heart, ThumbsDown, ShieldCheck,
-  ChevronRight, ArrowLeft
-} from 'lucide-react';
 import { GlassCard } from '@/components/landingPage/GlassCard';
-import Image from 'next/image';
-import { useState, useEffect, use, useRef } from 'react';
-import Link from 'next/link';
-import EditProfileModal from './edit/editProfile';
+import { useState, useEffect, useRef } from 'react';
 import axios from "axios"
 import { useSession } from 'next-auth/react';
-import { notFound, useRouter } from "next/navigation"
-
+import { useRouter } from "next/navigation"
 import { PostCard } from '../home/postCard';
-import { ReputationRing } from './profleImage';
 import { useModal } from '@/context/ModalContext';
 import { PostSkeleton } from '@/components/skeletons/PostSkeleton';
 import { ProfileHeaderSkeleton } from '@/components/skeletons/ProfileHeaderSkeleton';
 import { EmptyFeedCard } from '@/components/profile/EmptyFeedCard';
 import BearBadge from '@/components/bedges/BearBadge';
 import { ReputationBadge } from '@/components/ReputationBadge';
+import useSWR from "swr"
 
 // --- Sub-components ---
 
@@ -42,8 +32,7 @@ const StatItem = ({ label, onClick, value, colorClass = "text-zinc-100" }) => (
 export default function ProfilePage({ totalLikes }) {
   const router = useRouter()
   const [activeTab, setActiveTab] = useState('Posts');
-  const [user, setUser] = useState(null)
-  const [userLoading, setUserLoading] = useState(true)
+ 
   const [postLoading, setPostLoading] = useState(false)
   const [posts, setPosts] = useState([]);
   const [totalPosts, setTotalPosts] = useState(0)
@@ -59,8 +48,9 @@ export default function ProfilePage({ totalLikes }) {
   const isLoggedIn = Boolean(session?.user?.username)
   const { openLogin } = useModal();
    
-
+ const fetcher = (url) => axios.get(url).then(res => res.data)
   // Fetch user posts with pagination
+
   const fetchUserPosts = async () => {
    
     if (postLoading || !hasMore) return
@@ -126,40 +116,24 @@ export default function ProfilePage({ totalLikes }) {
 
 
   // Fetch user data on mount
-  const fetchUser = async () => {
-
-
-    try {
-
-      const res = await axios.get("/api/user/me")
-      
-      
-      if (res.status !== 200) {
-
-        throw new Error("Failed to fetch user data")
-
-      }
-      
-      if(res.status === 401){
-        notFound();
-      }
-
-
-      const data = res.data
-
-
-      setUser(data)
-    } catch (error) {
-      console.log(error)
-     
-    } finally {
-      setUserLoading(false)
-    }
+ const { data: user, isLoading: userLoading } = useSWR(
+  session ? "/api/user/me" : null,
+  fetcher,
+  {
+    dedupingInterval: 30000
   }
-  useEffect(() => {
-    fetchUser()
-    fetchUserPosts()
-  }, []);
+)
+const { data } = useSWR("/api/user/me/posts?page=0", fetcher, {
+  dedupingInterval: 60000
+})
+useEffect(() => {
+  if (data) {
+    setPosts(data.posts)
+    setTotalPosts(data.totalPosts)
+    setPage(1)
+  }
+}, [data])
+ 
   // Infinite scroll for regular posts
   useEffect(() => {
     const element = loaderRef.current

@@ -1,4 +1,4 @@
-import React from 'react'
+
 import SuggestedSection from './SuggestedSection'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/src/lib/auth'
@@ -20,7 +20,11 @@ async function Homepage() {
 
  
   const activeUsers = await getWeeklyActiveUsers(10, excludeIds)
- 
+  // if navigate from other page scroll to top not use effect b
+
+
+
+  
   return (
     <div className="min-h-screen   text-zinc-100 font-inter">
 

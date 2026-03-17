@@ -8,36 +8,32 @@ import { ArrowBigLeft } from "lucide-react"
 import { useModal } from "@/context/ModalContext"
 import CommentCard from "./commentCard"
 import CommentSkeleton from "@/components/skeletons/CommentSkeleton"
-
+import useSWR from "swr"
 export default function ThreadView({ threadId, postId }) {
   const { data: session } = useSession()
   const router = useRouter()
   const { openLogin } = useModal()
-  const [parentComment, setParentComment] = useState(null)
-  const [replies, setReplies] = useState([])
+  // const [parentComment, setParentComment] = useState(null)
+  // const [replies, setReplies] = useState([])
   const [loading, setLoading] = useState(false)
   const [replyContent, setReplyContent] = useState("")
   const textareaRef = useRef(null)
-  const [loadingThread, setLoadingThread] = useState(false);
   const [loadingReaction, setLoadingReaction] = useState(false);
 
   // 🔥 Lazy load thread data when threadId changes
-  useEffect(() => {
-    if (!threadId) return
-    const fetchThread = async () => {
-      try {
-        setLoadingThread(true)
-        const { data } = await axios.get(`/api/comment/thread/${threadId}`)
-        setReplies(data.replies)
-        setParentComment(data.parentComment)
-      } catch (error) {
-        console.error("Error fetching thread:", error)
-      } finally {
-        setLoadingThread(false)
-      }
-    }
-    fetchThread()
-  }, [threadId])
+  const fetcher = (url) => axios.get(url).then(res => res.data)
+  const { data, isLoading } = useSWR(
+  threadId ? `/api/comment/thread/${threadId}` : null,
+  fetcher,
+  {
+    dedupingInterval: 30000
+  }
+)
+
+const parentComment = data?.parentComment
+
+const [replies ,setReplies] = useState(data?.replies || [])
+
 
   const handleReply = async () => {
     if (!session) return openLogin()
@@ -98,7 +94,7 @@ export default function ThreadView({ threadId, postId }) {
       </button>
 
       {/* Parent Comment */}
-      {loadingThread || !parentComment ? (
+      {isLoading || !parentComment ? (
         <CommentSkeleton />
       ) : (
         <CommentCard
@@ -134,7 +130,7 @@ export default function ThreadView({ threadId, postId }) {
       {/* Replies */}
 
       <div className="space-y-4 border-l rounded-b-3xl border-white/10 pl-4">
-        {loadingThread
+        {isLoading || !parentComment
           ? Array.from({ length: 2 }).map((_, i) => (
             <CommentSkeleton key={i} reply />
           ))

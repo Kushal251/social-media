@@ -28,6 +28,7 @@
     "prisma": "^7.4.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
+    "swr": "^2.4.1",
     "tailwindcss": "^4.2.1"
   },
   "devDependencies": {

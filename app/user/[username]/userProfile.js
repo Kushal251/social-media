@@ -20,6 +20,7 @@ import { PostSkeleton } from '@/components/skeletons/PostSkeleton';
 import { useModal } from '@/context/ModalContext';
 import BearBadge from '@/components/bedges/BearBadge';
 import { ReputationBadge } from '@/components/ReputationBadge';
+import useSWR from 'swr';
 
 // --- Sub-components ---
 
@@ -35,29 +36,23 @@ const StatItem = ({ label, onClick, value, colorClass = "text-zinc-100" }) => (
 
 
 // --- Main Page -
-export default function UserProfile({ totalLikes }) {
+export default function UserProfile({ totalLikes,initialData }) {
   const [activeTab, setActiveTab] = useState('Posts');
   const [isFollowing, setIsFollowing] = useState(false);
-  const [posts, setPosts] = useState([]);
-  const [user, setUser] = useState(null);
+  const [posts, setPosts] = useState(initialData?.posts || []);
   const { data: session } = useSession()
-  const [userLoading, setUserLoading] = useState(true);
-  const [totalPosts, setTotalPosts] = useState(0);
-  const totalanonymousPosts = useRef(0);
+  const [totalPosts, setTotalPosts] = useState(initialData?.totalPosts || 0);
+  const totalanonymousPosts = useRef(initialData?.totalanonymousPosts || 0);
   const [hasMore, setHasMore] = useState(true);
-  const [page, setPage] = useState(0)
+  const [page, setPage] = useState(1)
   const [postLoading, setPostLoading] = useState(false)
-  const [followCount, setFollowCount] = useState({
-    followers: user?.followers || 0,
-    following: user?.following || 0
-  })
+ 
 
   const { openLogin } = useModal()
   const loaderRef = useRef(null)
   const tabs = ['Posts'];
   const params = useParams()
   const router = useRouter()
-  const [error, setError] = useState(null)
   const rawParam = Array.isArray(params.username)
     ? params.username[0]
     : params.username
@@ -72,44 +67,21 @@ export default function UserProfile({ totalLikes }) {
       router.push("/profile")
     }
   }, [session, username])
-  useEffect(() => {
-    setUserLoading(true)
-  }, [username])
+ 
 
   // Fetch user data on mount
-  const fetchUser = async () => {
-
-
-    try {
-
-      const res = await axios.get(`/api/user/${username}`)
-
-      if (res.status !== 200) {
-        throw new Error("Failed to fetch user data")
-      }
-
-
-      const data = res.data
-
-
-      setUser(data)
-    } catch (error) {
-      console.error(error)
-      
-      if (error.response?.status === 404) {
-        setError("User_Not_Found")
-      } else {
-        setError("An error occurred while fetching user data")
-      }
-
-
-    } finally {
-      setUserLoading(false)
-    }
+  const fetcher = (url) => axios.get(url).then(res => res.data)
+  const { data: user, isLoading: userLoading } = useSWR(
+   `/api/user/${username}`,
+  fetcher,
+  {
+    dedupingInterval: 60000
   }
- useEffect(() => {
-  fetchUser()
-}, [username])
+)
+  const [followCount, setFollowCount] = useState({
+    followers: user?.followers || 0,
+    following: user?.following || 0
+  })
   // Fetch user posts with pagination
 
   const fetchUserPosts = async () => {
@@ -120,6 +92,7 @@ export default function UserProfile({ totalLikes }) {
     try {
       const { data } = await axios.get(
         `/api/user/${username}/posts?page=${page}`
+
       )
 
       if (data.posts.length < 10) {
@@ -145,9 +118,7 @@ export default function UserProfile({ totalLikes }) {
       setPostLoading(false)
     }
   }
-  useEffect(() => {
-    fetchUserPosts()
-  }, [])
+  
   useEffect(() => {
     if (user) {
       setFollowCount({

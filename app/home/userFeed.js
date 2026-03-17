@@ -1,30 +1,37 @@
 "use client"
 import axios from 'axios'
-import React, { useEffect } from 'react'
+import React, { use, useEffect } from 'react'
 import { PostCard } from './postCard'
 import { PostSkeleton } from '@/components/skeletons/PostSkeleton'
 import { EmptyFeedCard } from '@/components/profile/EmptyFeedCard'
 import { useModal } from '@/context/ModalContext'
+import { set } from 'date-fns'
+import useSWR from 'swr'
 export default function UserFeed() {
     const [posts, setPosts] = React.useState([])
-    const [loading, setLoading] = React.useState(false)
     const { openCreate } = useModal();
-    const fetchFollowingsPosts = async () => {
-        setLoading(true)
-        try {
-            const res = await axios.get("/api/post/followings", {
-                withCredentials: true
-            })
-            setPosts(res.data.posts)
-        } catch (error) {
-            console.error(error)
-        } finally {
-            setLoading(false)
+    const fetcher = (url) => axios.get(url, { withCredentials: true }).then(res => res.data);
+    const { data: followingsPosts, isLoading: loading } = useSWR(
+        "/api/post/followings",
+        fetcher,
+        {
+            dedupingInterval: 30000
         }
-    }
+    );
     useEffect(() => {
-        fetchFollowingsPosts()
-    }, []);
+        if (followingsPosts) {
+            setPosts(followingsPosts.posts)
+          
+        }
+
+    }, [followingsPosts])
+
+    // if page is rander scroll to top
+   
+    
+
+
+   
 
     const handleReaction = async (postId, type) => {
 

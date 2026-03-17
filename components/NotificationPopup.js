@@ -9,7 +9,7 @@ export default function NotificationPopup({
   onClose,
 }) {
   const { FOLLOW, LIKE_POST, COMMENT, LIKE_COMMENT } = unreadCounts;
-   console.log("wwe are here");
+   
    
   useEffect(() => {
     const timer = setTimeout(() => {
