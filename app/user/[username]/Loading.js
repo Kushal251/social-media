@@ -1,5 +1,5 @@
-import { ProfileHeaderSkeleton } from "./ProfileHeaderSkeleton";
-import { PostSkeleton } from "./PostSkeleton";
+import { ProfileHeaderSkeleton } from "@/components/skeletons/ProfileHeaderSkeleton";
+import { PostSkeleton } from "@/components/skeletons/PostSkeleton";
 
 export default function Loading() {
   return (

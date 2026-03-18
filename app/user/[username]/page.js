@@ -37,8 +37,10 @@ export default async function Page({ params }) {
     ? decodedUsername.slice(1)
     : decodedUsername
 
-  let totalLikes = await getTotalLikes(username);
- const data = await getUserPosts(username, viewerId, 0)
+ const [totalLikes, data] = await Promise.all([
+  getTotalLikes(username),
+  getUserPosts(username, viewerId, 0)
+])
  
 
   return (
