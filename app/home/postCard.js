@@ -343,7 +343,9 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
 
 
               {/* Comment */}
-              < button onClick={() => router.push(`/post/${post.id}`)} className="flex active:bg-gray-500 rounded-full p-2 items-center gap-1.5 text-sm text-[#dbdcdf] hover:text-blue-500 transition cursor-pointer" >
+              < button onClick={() => router.push(`/post/${post.id}`)}
+                onTouchStart={() => router.prefetch(`/post/${post.id}`)}
+               className="flex active:bg-gray-500 rounded-full p-2 items-center gap-1.5 text-sm text-[#dbdcdf] hover:text-blue-500 transition cursor-pointer" >
                 <MessageCircle className="w-5 h-5" />
                 <span>{post?._count?.comments || 0}</span>
               </button >

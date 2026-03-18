@@ -11,8 +11,8 @@ export default function NavprofileIcon() {
     const [open, setOpen] = useState(false)
     const dropdownRef = useRef(null)
     const router = useRouter()
-    const {data:session} = useSession()
-   const {openConfirm, openCreate } = useModal()
+    const { data: session } = useSession()
+    const { openConfirm, openCreate } = useModal()
 
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -25,8 +25,12 @@ export default function NavprofileIcon() {
     }, [])
     return (
         <div className="relative" ref={dropdownRef}>
-            <div
-                onClick={() => setOpen(!open)}
+            <button
+                onClick={() => {
+                    setOpen(!open);
+                    router.prefetch(`/profile`)
+                }}
+                onTouchStart={() => router.prefetch(`/profile`)}
                 className="w-8 h-8 rounded-full border border-purple-500/50 p-[1px] cursor-pointer"
             >
                 {session?.user?.image ? (
@@ -36,8 +40,8 @@ export default function NavprofileIcon() {
                         fill
                         className="rounded-full"
                     />
-                ): <User className="w-full h-full text-purple-500" />}
-            </div>
+                ) : <User className="w-full h-full text-purple-500" />}
+            </button>
 
             {/* 🔥 Dropdown */}
             {open && (
