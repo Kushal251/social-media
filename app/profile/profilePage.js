@@ -32,7 +32,7 @@ const StatItem = ({ label, onClick, value, colorClass = "text-zinc-100" }) => (
 export default function ProfilePage({ totalLikes }) {
   const router = useRouter()
   const [activeTab, setActiveTab] = useState('Posts');
- 
+
   const [postLoading, setPostLoading] = useState(false)
   const [posts, setPosts] = useState([]);
   const [totalPosts, setTotalPosts] = useState(0)
@@ -47,12 +47,13 @@ export default function ProfilePage({ totalLikes }) {
   const [anonymousPage, setAnonymousPage] = useState(0)
   const isLoggedIn = Boolean(session?.user?.username)
   const { openLogin } = useModal();
-   
- const fetcher = (url) => axios.get(url).then(res => res.data)
+  const [reposts, setRePosts] = useState([])
+
+  const fetcher = (url) => axios.get(url).then(res => res.data)
   // Fetch user posts with pagination
 
   const fetchUserPosts = async () => {
-   
+
     if (postLoading || !hasMore) return
 
     setPostLoading(true)
@@ -86,7 +87,7 @@ export default function ProfilePage({ totalLikes }) {
   const fetchAnonymousPosts = async () => {
     if (!session) return
     if (anonymousLoading || !anonymousHasMore) return
-    
+
     setAnonymousLoading(true)
 
 
@@ -115,25 +116,39 @@ export default function ProfilePage({ totalLikes }) {
   }
 
 
+
   // Fetch user data on mount
- const { data: user, isLoading: userLoading } = useSWR(
-  session ? "/api/user/me" : null,
-  fetcher,
-  {
-    dedupingInterval: 30000
-  }
-)
-const { data } = useSWR("/api/user/me/posts?page=0", fetcher, {
-  dedupingInterval: 60000
-})
-useEffect(() => {
-  if (data) {
-    setPosts(data.posts)
-    setTotalPosts(data.totalPosts)
-    setPage(1)
-  }
-}, [data])
- 
+  const { data: user, isLoading: userLoading } = useSWR(
+    session ? "/api/user/me" : null,
+    fetcher,
+    {
+      dedupingInterval: 30000
+    }
+  )
+  const { data, mutate } = useSWR("/api/user/me/posts?page=0", fetcher, {
+    dedupingInterval: 60000
+  })
+  const { data: repostData , isLoading: repostLoading } = useSWR(
+    activeTab === "Reposts" ? `/api/user/${session?.user?.username}/reposts?page=0` : null,
+    fetcher,
+    {
+      dedupingInterval: 60000
+    }
+    
+  )
+  useEffect(() => {
+    if (activeTab === "Posts" && data) {
+      setPosts(data.posts)
+      setTotalPosts(data.totalPosts)
+    }
+
+    if (activeTab === "Reposts" && repostData) {
+      setRePosts(repostData.posts);
+       // optional
+    }
+  }, [activeTab, data, repostData])
+
+
   // Infinite scroll for regular posts
   useEffect(() => {
     const element = loaderRef.current
@@ -174,7 +189,7 @@ useEffect(() => {
     }
   }, [activeTab, anonymousHasMore, anonymousLoading])
   const handleReaction = async (postId, type) => {
-     
+
     setPosts(prev =>
       prev.map(post => {
         if (post.id !== postId) return post
@@ -222,6 +237,7 @@ useEffect(() => {
       await axios.post(`/api/post/${postId}/reaction`, {
         type
       })
+      mutate()
     } catch (err) {
       console.error(err)
     }
@@ -238,24 +254,24 @@ useEffect(() => {
   )
 
 
-  const tabs = ['Posts', 'Anonymous'];
-  
-   if(!session?.user){
-     return (
-       <div className="min-h-screen flex items-center justify-center bg-[#0B0B12] text-zinc-100 font-inter">
-         <div className="text-center">
-           <h1 className="text-2xl font-bold mb-4">Please log in to view your profile</h1>
-           <button
-             onClick={() => openLogin()}
-             className="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded"
-           >
-             Log In
-           </button>
-         </div>
-       </div>
-     );
+  const tabs = ['Posts', 'Anonymous', "Reposts"];
 
-   }
+  if (!session?.user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#0B0B12] text-zinc-100 font-inter">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold mb-4">Please log in to view your profile</h1>
+          <button
+            onClick={() => openLogin()}
+            className="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded"
+          >
+            Log In
+          </button>
+        </div>
+      </div>
+    );
+
+  }
 
   return (
     <div className="min-h-screen bg-[#0B0B12] text-zinc-100 font-inter pb-6">
@@ -284,10 +300,10 @@ useEffect(() => {
                         </h1>
                       </div>
                       <div className=" w-full sm:mx-auto  max-w-120 mx-0   flex justify-between gap-4 sm:gap-8 ">
-                        <StatItem onClick={() => router.push(`/user/@${user?.username}/connections`)} label="likes" value={totalLikes || 0} colorClass="text-purple-400" />
-                        <StatItem onClick={() => router.push(`/user/@${user?.username}/connections`)} label={user?.followers > 1 ? "Followers" : "Follower"} value={user?.followers || 0} colorClass="text-green-400" />
-                        {/* <StatItem label="Dislikes" value="84" icon={ThumbsDown} colorClass="text-red-400" /> */}
-                        <StatItem onClick={() => router.push(`/user/@${user?.username}/connections`)} label="Following" value={user?.following || 0} colorClass="text-blue-400" />
+                        <StatItem label="likes" value={totalLikes || 0} colorClass="text-purple-400" />
+                        {/* <StatItem onClick={() => router.push(`/user/@${user?.username}/connections`)} label={user?.followers > 1 ? "Followers" : "Follower"} value={user?.followers || 0} colorClass="text-green-400" />
+                       
+                        <StatItem onClick={() => router.push(`/user/@${user?.username}/connections`)} label="Following" value={user?.following || 0} colorClass="text-blue-400" /> */}
                       </div>
                     </div>
 
@@ -363,10 +379,10 @@ useEffect(() => {
                     Total {totalPosts} {totalPosts === 1 ? "Post" : "Posts"}
                   </span>
                 </div>
-                 
+
                 {posts.length === 0 && !postLoading ? (
-                  <EmptyFeedCard /> 
-                 
+                  <EmptyFeedCard />
+
                 ) : (
                   posts.map((post) => {
 
@@ -378,7 +394,7 @@ useEffect(() => {
                 )}
 
                 <div ref={loaderRef} className="h-10" />
-               {postLoading && (
+                {postLoading && (
                   <>
                     <PostSkeleton />
                     <PostSkeleton />
@@ -406,22 +422,40 @@ useEffect(() => {
                 )}
               </div>
             )}
-            {activeTab === 'Ratings' && (
-              <div className="text-center text-zinc-500 py-12">
-                Your average post rating is 4.5 out of 5.
-              </div>
-            )}
-            {activeTab === 'Followers' && (
-              <div className="text-center text-zinc-500 py-12">
-                You have 12.4k followers.
-              </div>
-            )}
-            {activeTab === 'Following' && (
-              <div className="text-center text-zinc-500 py-12">
-                You are following 342 users.
-              </div>
-            )}
+            {activeTab === "Reposts" && (
+              <div className="space-y-4 flex flex-col w-full    mx-auto ">
 
+                {reposts.length === 0 && !repostLoading && (
+                  <div className="w-full flex flex-col gap-2 justify-center rounded-lg sm:rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md p-4 text-center">
+                    <h2 className="text-xl flex items-center justify-center gap-1 font-semibold text-white ">
+                      No posts yet...
+                    </h2>
+                    <p className="text-[12px] sm:text-sm text-zinc-400 mb-4">
+                      "This user hasn't posted anything yet."
+                    </p>
+                  </div>
+
+
+                )}
+                {reposts.map((post) => {
+
+
+                  return (
+                    <PostCard key={post.id} post={post} handleReaction={handleReaction} setPosts={setPosts} isFollowing={true} />
+                  )
+                })}
+                <div ref={loaderRef} className="h-10" />
+                {repostLoading && (
+                  <>
+                    <PostSkeleton />
+                    <PostSkeleton />
+                    <PostSkeleton />
+                  </>
+                )}
+
+              </div>
+
+            )}
           </div>
         </div>
 

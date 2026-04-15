@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { GlassCard } from '@/components/landingPage/GlassCard';
 
-import { useEffect, useRef, useState } from 'react';
+import { use, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import axios from 'axios';
@@ -36,21 +36,23 @@ const StatItem = ({ label, onClick, value, colorClass = "text-zinc-100" }) => (
 
 
 // --- Main Page -
-export default function UserProfile({ totalLikes,initialData }) {
+export default function UserProfile({ totalLikes }) {
   const [activeTab, setActiveTab] = useState('Posts');
-  const [isFollowing, setIsFollowing] = useState(false);
-  const [posts, setPosts] = useState(initialData?.posts || []);
+  // const [isFollowing, setIsFollowing] = useState(false);
+  const [posts, setPosts] = useState([]);
   const { data: session } = useSession()
-  const [totalPosts, setTotalPosts] = useState(initialData?.totalPosts || 0);
-  const totalanonymousPosts = useRef(initialData?.totalanonymousPosts || 0);
+  const [totalPosts, setTotalPosts] = useState(0);
+  const totalanonymousPosts = useRef(0);
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(1)
   const [postLoading, setPostLoading] = useState(false)
- 
+  const [reposts, setReposts] = useState([])
+
+  
 
   const { openLogin } = useModal()
   const loaderRef = useRef(null)
-  const tabs = ['Posts'];
+  const tabs = ['Posts', 'Reposts'];
   const params = useParams()
   const router = useRouter()
   const rawParam = Array.isArray(params.username)
@@ -67,21 +69,51 @@ export default function UserProfile({ totalLikes,initialData }) {
       router.push("/profile")
     }
   }, [session, username])
- 
+
 
   // Fetch user data on mount
   const fetcher = (url) => axios.get(url).then(res => res.data)
   const { data: user, isLoading: userLoading } = useSWR(
-   `/api/user/${username}`,
-  fetcher,
-  {
-    dedupingInterval: 60000
-  }
-)
-  const [followCount, setFollowCount] = useState({
-    followers: user?.followers || 0,
-    following: user?.following || 0
-  })
+    `/api/user/${username}`,
+    fetcher,
+    {
+      dedupingInterval: 60000
+    }
+  )
+  const { data: initialPosts, mutate } = useSWR(
+    `/api/user/${username}/posts?page=0`,
+    fetcher,
+    {
+
+      dedupingInterval: 60000
+    }
+  )
+  const { data: repostData ,isLoading: repostLoading } = useSWR(
+    `/api/user/${username}/reposts?page=0`,
+    fetcher,
+    {
+      dedupingInterval: 60000
+    }
+  )
+  useEffect(() => {
+    if (activeTab === "Posts" && initialPosts) {
+      setPosts(initialPosts.posts)
+      setTotalPosts(initialPosts.totalPosts)
+      totalanonymousPosts.current = initialPosts.totalanonymousPosts
+    }
+    if (activeTab === "Reposts" && repostData) {
+      setReposts(repostData.posts)
+    }
+  }, [activeTab, initialPosts, repostData]);
+
+
+  // const [followCount, setFollowCount] = useState({
+  //   followers: user?.followers || 0,
+  //   following: user?.following || 0
+  // })
+  //  user reposts
+
+
   // Fetch user posts with pagination
 
   const fetchUserPosts = async () => {
@@ -95,7 +127,10 @@ export default function UserProfile({ totalLikes,initialData }) {
 
       )
 
+
+
       if (data.posts.length < 10) {
+
         setHasMore(false)
       }
       setTotalPosts(data.totalPosts)
@@ -118,15 +153,18 @@ export default function UserProfile({ totalLikes,initialData }) {
       setPostLoading(false)
     }
   }
-  
-  useEffect(() => {
-    if (user) {
-      setFollowCount({
-        followers: user.followers ?? 0,
-        following: user.following ?? 0,
-      });
-    }
-  }, [user]);
+  // follow/unfollow handlers
+  // useEffect(() => {
+  //   if (user) {
+  //     setFollowCount({
+  //       followers: user.followers ?? 0,
+  //       following: user.following ?? 0,
+  //     });
+  //   }
+  // }, [user]);
+
+
+
   useEffect(() => {
     if (!loaderRef.current) return
 
@@ -199,13 +237,15 @@ export default function UserProfile({ totalLikes,initialData }) {
       await axios.post(`/api/post/${postId}/reaction`, {
         type
       })
+      mutate()
     } catch (err) {
       console.error(err)
     }
   }
-  
-  
- 
+
+
+
+
   return (
     <div className="min-h-screen bg-[#0B0B12] text-zinc-100 font-inter pb-6">
 
@@ -234,9 +274,9 @@ export default function UserProfile({ totalLikes,initialData }) {
                       </div>
                       <div className=" w-full sm:mx-auto  max-w-120 mx-0   flex justify-between gap-4 sm:gap-8 ">
                         <StatItem label="Total Likes" value={totalLikes || 0} colorClass="text-purple-400" />
-                        <StatItem onClick={() => router.push(`/user/@${user?.username}/connections`)} label={followCount.followers > 1 ? "Followers" : "Follower"} value={followCount.followers || 0} colorClass="text-green-400" />
-                        {/* <StatItem label="Dislikes" value="84" icon={ThumbsDown} colorClass="text-red-400" /> */}
-                        <StatItem onClick={() => router.push(`/user/@${user?.username}/connections`)} label="following" value={followCount.following || 0} colorClass="text-blue-400" />
+                        {/* <StatItem onClick={() => router.push(`/user/@${user?.username}/connections`)} label={followCount.followers > 1 ? "Followers" : "Follower"} value={followCount.followers || 0} colorClass="text-green-400" />
+                       
+                        <StatItem onClick={() => router.push(`/user/@${user?.username}/connections`)} label="following" value={followCount.following || 0} colorClass="text-blue-400" /> */}
                       </div>
                     </div>
                   </div>
@@ -259,14 +299,12 @@ export default function UserProfile({ totalLikes,initialData }) {
                 </div>
 
 
-                <div className="flex w-full flex-col md:flex-row md:items-center justify-between gap-4">
+                {/* <div className="flex w-full flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className=" w-full flex items-center self-start gap-3 ">
                     <FollowButton username={user?.username} following={isFollowing} isFollowing={user?.isFollowing} setFollowing={setIsFollowing} setFollowCount={setFollowCount} style />
-                    {/* <button className="p-2 rounded-full bg-white/5 border border-white/5 text-zinc-400 hover:text-white transition-all"><Star className="w-5 h-5" /></button> */}
-                    {/* <button className="p-2 rounded-full bg-white/5 border border-white/5 text-zinc-400 hover:text-white transition-all"><MessageSquare className="w-5 h-5" /></button> */}
-                    {/* <button className="p-2 rounded-full bg-white/5 border border-white/5 text-zinc-400 hover:text-red-500 transition-all"><Flag className="w-5 h-5" /></button> */}
+                    
                   </div>
-                </div>
+                </div> */}
 
               </div>
 
@@ -309,7 +347,7 @@ export default function UserProfile({ totalLikes,initialData }) {
                     Total {totalPosts} {totalPosts === 1 ? "Post" : "Posts"}
                   </span>
                 </div>
-                
+
 
                 {posts.length === 0 && !postLoading && (
                   <div className="w-full flex flex-col gap-2 justify-center rounded-lg sm:rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md p-4 text-center">
@@ -338,9 +376,45 @@ export default function UserProfile({ totalLikes,initialData }) {
                     <PostSkeleton />
                   </>
                 )}
-                
+
               </div>
             )}
+            {activeTab === "Reposts" && (
+              <div className="space-y-4 flex flex-col w-full    mx-auto ">
+
+                {reposts.length === 0 && !repostLoading && (
+                  <div className="w-full flex flex-col gap-2 justify-center rounded-lg sm:rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md p-4 text-center">
+                    <h2 className="text-xl flex items-center justify-center gap-1 font-semibold text-white ">
+                      No posts yet...
+                    </h2>
+                    <p className="text-[12px] sm:text-sm text-zinc-400 mb-4">
+                      "This user hasn't posted anything yet."
+                    </p>
+                  </div>
+
+
+                )}
+                {reposts.map((post) => {
+
+
+                  return (
+                    <PostCard key={post.id} post={post} handleReaction={handleReaction} setPosts={setPosts} isFollowing={true} />
+                  )
+                })}
+                <div ref={loaderRef} className="h-10" />
+                {repostLoading && (
+                  <>
+                    <PostSkeleton />
+                    <PostSkeleton />
+                    <PostSkeleton />
+                  </>
+                )}
+
+              </div>
+
+            )}
+
+
           </div>
         </div>
 

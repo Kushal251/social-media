@@ -28,17 +28,12 @@ export const SmallProfileCard = ({
         <p className="text-xs sm:text-sm font-semibold text-white truncate">
          {name}
         </p>
-        {/* <p className="text-xs text-gray-400">
+        <p className="text-xs text-gray-400">
           @{username}
-        </p> */}
+        </p>
       </div>
 
-      <div
-      
-        className="text-xs px-3 py-1 w-full rounded-lg bg-purple-600/20 text-purple-400 hover:bg-purple-600/30 transition"
-      >
-        Follow
-      </div>
+     
     </button>
   )
 }

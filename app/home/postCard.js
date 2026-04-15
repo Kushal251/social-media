@@ -1,5 +1,5 @@
 "use client"
-import { Forward, MessageCircle, Share2 } from "lucide-react"
+import { ArrowBigDownDash, ArrowBigUpDash, Forward, MessageCircle, Repeat, Repeat1, Repeat2, Share2 } from "lucide-react"
 import { toPng } from "html-to-image"
 import { motion } from "motion/react"
 import { Heart, MessageSquare, Flag, MoreHorizontal, ThumbsUp, ThumbsDown, MoreVertical } from "lucide-react"
@@ -15,12 +15,19 @@ import PostModal from "@/components/modals/postModel"
 import { FollowButton } from "../user/followBtn"
 import Badge from "@/components/ui/Badge"
 import SharePosts from "@/components/ui/sharePosts"
+import ReportModal from "@/components/modals/ReportModal"
 export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
   const [expanded, setExpanded] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [reposted, setReposted] = useState(post?.isReposted || false)
+  const [repostCount, setRepostCount] = useState(post?.repostCount || 0)
+  const [loadingRepost, setLoadingRepost] = useState(false)
+  const [animate, setAnimate] = useState(false)
+  const [reportOpen, setReportOpen] = useState(false)
   const { data: session } = useSession()
   const menuRef = useRef(null)
   const [limit, setLimit] = useState(200)
+  
   const shareRef = useRef(null)
   const router = useRouter()
   // const isOwner = session?.user?.id === post?.userId 
@@ -125,12 +132,36 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
       setSharing(false)
     }
   }
+  const handleRepost = async () => {
+    if (!isLoggedIn) return openLogin()
+    if (loadingRepost) return
 
-  const isLong = post.content.length > limit
+    try {
+      setLoadingRepost(true)
 
-  const displayText = expanded
-    ? post.content
-    : post.content.slice(0, limit)
+      const res = await axios.post(`/api/post/${post.id}/repost`, {}, { withCredentials: true })
+
+      if (res.data.reposted) {
+        setAnimate(true)
+        setReposted(true)
+        setRepostCount(prev => prev + 1)
+      } else {
+        setReposted(false)
+        setRepostCount(prev => prev - 1)
+      }
+    } catch (err) {
+      console.error("Repost error:", err)
+     
+    } finally {
+      setLoadingRepost(false)
+      setTimeout(() => setAnimate(false), 400)
+    }
+  }
+  // const isLong = post.content.length > limit
+
+  // const displayText = expanded
+  //   ? post.content
+  //   : post.content.slice(0, limit)
 
   return (
     <motion.div
@@ -166,7 +197,7 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
                       {post?.user?.username || "unknown"}
                     </button>
                     {/* follow button only for not followed  users  and annomous users can't be followed so no follow button for them  */}
-                    {!post?.userHide && post?.userId !== session?.user?.id && !isFollowing && (
+                    {/* {!post?.userHide && post?.userId !== session?.user?.id && !isFollowing && (
                       <div className="max-w-40   scale-80 flex items-center gap-2 sm:gap-4  justify-center ">
                         <span className=" italic text-zinc-400">•</span>
                         <FollowButton
@@ -177,7 +208,7 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
 
                         />
                       </div>
-                    )}
+                    )} */}
 
                     {post.userHide && (
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold cursor-context-menu bg-purple-500/10 text-purple-400 border border-purple-500/20">
@@ -241,11 +272,10 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
                       })} className="menu-item">
                         {following ? "Unfollow" : "Follow"}
                       </button> */}
-                      <button onClick={() => openConfirm({
-                        title: "Report User",
-                        message: "Are you sure you want to report this user?",
-                        onConfirm: () => ("")
-                      })} className="menu-item text-red-400">Report</button>
+                      <button
+                        onClick={() => {
+                          setReportOpen(true)
+                        }} className="menu-item text-red-400">Report</button>
                       {/* <button className="menu-item text-red-400">Block</button> */}
                       {/* <button className="menu-item">Copy Link</button> */}
                     </>
@@ -296,9 +326,9 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
             <p
               className={`  text-[#dddfe6] text-lg px-4 font-extrabold whitespace-pre-line leading-relaxed `}
             >
-             {post.content}
+              {post.content}
             </p>
-            
+
           </div>
 
 
@@ -308,32 +338,32 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
           {/* Divider */}
           <div className="px-5 pt-2   flex items-center justify-between">
 
-            < div className="  flex items-center gap-6 sm:gap-8" >
+            < div className="  flex items-center gap-3 sm:gap-5" >
 
 
               {/* Like */}
               < button
                 onClick={() => isLoggedIn ? handleReaction(post.id, "LIKE") : openLogin()}
-                className={`flex active:bg-gray-500 rounded-full p-2 items-center gap-1.5 text-sm transition ${post?.userReaction === "LIKE"
+                className={`flex active:bg-gray-500 rounded-full  items-center gap-1.5 text-sm transition ${post?.userReaction === "LIKE"
                   ? "text-purple-500"
                   : "text-[#dbdcdf] hover:text-purple-500"
                   }`}
               >
-                <ThumbsUp
-                  className={`w-5 h-5 ${post?.userReaction === "LIKE" ? "fill-purple-500" : ""
+                <ArrowBigUpDash
+                  className={`w-7 h-7 ${post?.userReaction === "LIKE" ? "fill-purple-500" : ""
                     }`}
                 />
                 <span>{post?.likes}</span>
               </button >
               < button
                 onClick={() => isLoggedIn ? handleReaction(post.id, "DISLIKE") : openLogin()}
-                className={`flex active:bg-gray-500 rounded-full p-2 items-center gap-1.5 text-sm transition ${post?.userReaction === "DISLIKE"
+                className={`flex active:bg-gray-500 rounded-full  items-center gap-1.5 text-sm transition ${post?.userReaction === "DISLIKE"
                   ? "text-purple-500"
                   : "text-[#dbdcdf] hover:text-purple-500"
                   }`}
               >
-                <ThumbsDown
-                  className={`w-5 h-5 ${post?.userReaction === "DISLIKE" ? "fill-purple-500" : ""
+                <ArrowBigDownDash
+                  className={`w-7 h-7 ${post?.userReaction === "DISLIKE" ? "fill-purple-500" : ""
                     }`}
                 />
                 {/* <span>{post?.dislikes}</span> */}
@@ -345,13 +375,36 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
               {/* Comment */}
               < button onClick={() => router.push(`/post/${post.id}`)}
                 onTouchStart={() => router.prefetch(`/post/${post.id}`)}
-               className="flex active:bg-gray-500 rounded-full p-2 items-center gap-1.5 text-sm text-[#dbdcdf] hover:text-blue-500 transition cursor-pointer" >
+                className="flex active:bg-gray-500 rounded-full  items-center gap-1.5 text-sm text-[#dbdcdf] hover:text-blue-500 transition cursor-pointer" >
                 <MessageCircle className="w-5 h-5" />
                 <span>{post?._count?.comments || 0}</span>
               </button >
               <button
+                onClick={handleRepost}
+                disabled={loadingRepost}
+                className={`flex items-center gap-1.5 text-sm transition active:bg-gray-500 rounded-full px-1.5 py-1 ${loadingRepost
+                  ? "opacity-50 cursor-not-allowed"
+                  : "text-[#dbdcdf]  hover:scale-105"
+                  }`}
+              >
+                <motion.div
+                  animate={{
+                    rotate: animate ? 360 : 0
+                  }}
+                  transition={{ duration: 0.4 }}
+                >
+                  {reposted ? (
+                    <Repeat1 className="w-6 h-6" />
+                  ) : (
+                    <Repeat className="w-6 h-6" />
+                  )}
+                </motion.div>
+
+                <span>{repostCount}</span>
+              </button>
+              <button
                 onClick={handleShare}
-                className="flex items-center gap-1.5 text-sm text-[#dbdcdf] hover:text-purple-500 transition active:bg-gray-500 rounded-full p-2"
+                className="flex items-center gap-1.5 text-sm text-[#dbdcdf] hover:text-purple-500 transition active:bg-gray-500 rounded-full"
               >
                 {sharing ? (
                   <div className="w-5 h-5 border-2 border-purple-500 border-t-transparent rounded-full animate-spin"></div>
@@ -371,8 +424,18 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
       </GlassCard>
       {/* Share Card (hidden) */}
       <div className="fixed -left-[9999px] top-0">
-        <SharePosts post={post} shareRef={shareRef} />
+        <SharePosts ref={shareRef} post={post} />
       </div>
+      {/* Report Modal */}
+      <ReportModal
+        isOpen={reportOpen}
+        onClose={() => setReportOpen(false)}
+        postId={post.id}
+        onSuccess={() => {
+          setPosts(prev => prev.filter(p => p.id !== post.id))
+        }}
+        
+      />
     </motion.div >
   )
 }

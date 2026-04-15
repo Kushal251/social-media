@@ -8,15 +8,16 @@ import UserFeed from './userFeed'
 
 
 async function Homepage() {
-  const session = await getServerSession(authOptions)
-  const viewerFollowingIds = session?.user?.id ? await getViewerFollowingIds(session.user.id) : []
+  const viewerFollowingIds = undefined;
+  // const session = await getServerSession(authOptions)
+  // const viewerFollowingIds = session?.user?.id ? await getViewerFollowingIds(session.user.id) : []
   let excludeIds = []
   
-  if (session?.user?.id) {
-    excludeIds = [...viewerFollowingIds, session.user.id]
-  } else {
-    excludeIds = []
-  }
+  // if (session?.user?.id) {
+  //   excludeIds = [...viewerFollowingIds, session.user.id]
+  // } else {
+  //   excludeIds = []
+  // }
 
  
   const activeUsers = await getWeeklyActiveUsers(10, excludeIds)
@@ -31,7 +32,7 @@ async function Homepage() {
       <div className=" max-w-7xl mx-auto pt-0  sm:px-2  gap-0 md:gap-8">
         {/* Center Feed */}
         <main className=" pb-24 md:pb-0">
-             <UserFeed />
+             {/* <UserFeed /> */}
             <SuggestedSection activeUsers={activeUsers} viewerFollowingIds={viewerFollowingIds} />
         </main>
       </div>

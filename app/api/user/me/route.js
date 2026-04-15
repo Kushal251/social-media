@@ -21,12 +21,12 @@ export async function GET() {
             bio: true,
             image: true,
             username: true,
-            _count: {
-                select: {
-                    followers: true,
-                    following: true,
-                },
-            },      
+            // _count: {
+            //     select: {
+            //         followers: true,
+            //         following: true,
+            //     },
+            // },      
         },
 
     })
@@ -37,7 +37,7 @@ export async function GET() {
         bio: user.bio,
         image: user.image,  
         username: user.username,
-        followers: user._count.followers,
-        following: user._count.following,
+        // followers: user._count.followers,
+        // following: user._count.following,
     })
 }

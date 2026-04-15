@@ -23,6 +23,8 @@ model User {
   sessions      Session[]
   posts         Post[]
   reactions     PostReaction[]
+  reposts       Repost[]
+  reports       Report[]
   commentReactions CommentReaction[]
   followers     Follow[] @relation("followers")
   following      Follow[] @relation("following")
@@ -95,11 +97,16 @@ model Post {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   reactions PostReaction[]
   comments Comment[]
+  reposts  Repost[]
+  reports  Report[]
   anonName     String?
   anonUsername String?
   anonImage    String?
   likes     Int      @default(0)
   dislikes  Int      @default(0)
+  repostCount Int @default(0)
+  reportCount Int @default(0)
+  status      PostStatus @default(ACTIVE)
   userHide  Boolean  @default(false) 
   showBranch Boolean @default(false)
   showYear   Boolean @default(false)
@@ -126,6 +133,13 @@ model PostReaction {
 enum ReactionType {
   LIKE
   DISLIKE
+}
+enum PostStatus {
+  ACTIVE
+  WARNING
+  UNDER_REVIEW
+  HIDDEN
+  APPROVED
 }
 model Comment {
   id        String   @id @default(cuid())
@@ -197,4 +211,32 @@ enum NotificationType {
   LIKE_COMMENT
   COMMENT
   FOLLOW
+}
+model Repost {
+  id        String   @id @default(cuid())
+  userId    String
+  postId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, postId]) // same post multiple repost na ho
+  @@index([userId])
+  @@index([postId])
+}
+model Report {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  reason    String
+  message   String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, postId]) // ek user ek hi baar report kare
+  @@index([postId])
+  @@index([userId])
 }

@@ -59,7 +59,7 @@ export async function GET(req) {
             const isOwner = session?.user?.id === post.userId;
             const userReaction = post.reactions && post.reactions[0] ? post.reactions[0].type : null
             let sefepost = post 
-            if (post.userHide) {
+           if (post.userHide) {
                 userData = {
                     name: post.anonName,
                     username: post.anonUsername,
@@ -70,6 +70,7 @@ export async function GET(req) {
                     userId: undefined,
                 }
             }
+
 
 
             return {

@@ -10,21 +10,21 @@ import useSWR from 'swr'
 export default function UserFeed() {
     const [posts, setPosts] = React.useState([])
     const { openCreate } = useModal();
-    const fetcher = (url) => axios.get(url, { withCredentials: true }).then(res => res.data);
-    const { data: followingsPosts, isLoading: loading } = useSWR(
-        "/api/post/followings",
-        fetcher,
-        {
-            dedupingInterval: 30000
-        }
-    );
-    useEffect(() => {
-        if (followingsPosts) {
-            setPosts(followingsPosts.posts)
+    // const fetcher = (url) => axios.get(url, { withCredentials: true }).then(res => res.data);
+    // const { data: followingsPosts, isLoading: loading } = useSWR(
+    //     "/api/post/followings",
+    //     fetcher,
+    //     {
+    //         dedupingInterval: 30000
+    //     }
+    // );
+    // useEffect(() => {
+    //     if (followingsPosts) {
+    //         setPosts(followingsPosts.posts)
           
-        }
+    //     }
 
-    }, [followingsPosts])
+    // }, [followingsPosts])
 
     // if page is rander scroll to top
    

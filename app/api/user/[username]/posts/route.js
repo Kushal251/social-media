@@ -24,10 +24,21 @@ export async function GET(req, context) {
             skip: page * 10,
             orderBy: { createdAt: "desc" },
             include: {
-                reactions: viewerId ? { where: { userId: viewerId }, select: { type: true } } : false,
+                reactions: viewerId
+                    ? { where: { userId: viewerId }, select: { type: true } }
+                    : false,
+
+                reposts: viewerId
+                    ? {
+                        where: { userId: viewerId },
+                        select: { id: true }
+                    }
+                    : false,
+
                 _count: {
                     select: { comments: true }
                 },
+
                 user: {
                     select: {
                         name: true,
@@ -43,16 +54,24 @@ export async function GET(req, context) {
         const totalanonymousPosts = await prisma.post.count({
             where: { userId: user.id, userHide: true }
         })
+             
         const formatted = posts.map(post => {
-            const userReaction = post.reactions && post.reactions[0] ? post.reactions[0].type : null
+            const userReaction = post.reactions && post.reactions[0]
+                ? post.reactions[0].type
+                : null
+       
+            
             return {
                 ...post,
                 userReaction,
-                reactions: undefined
+                reactions: undefined,
+                reposts: undefined,
+                isReposted: viewerId ? post.reposts.length > 0 : false
             }
         }
         )
-
+         console.log("formateded", formatted);
+         
         return NextResponse.json({ posts: formatted, totalPosts, totalanonymousPosts })
 
     }

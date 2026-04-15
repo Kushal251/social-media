@@ -61,7 +61,7 @@ export default function SuggestedSection({ activeUsers,viewerFollowingIds }) {
     }
   }
   const fetcher = (url) => axios.get(url, { withCredentials: true }).then(res => res.data);
-  const {data : Posts , isLoading} = useSWR(
+  const {data : Posts , isLoading, mutate} = useSWR(
     "/api/post/feed?page=0",
     fetcher,
     {
@@ -145,6 +145,7 @@ export default function SuggestedSection({ activeUsers,viewerFollowingIds }) {
       await axios.post(`/api/post/${postId}/reaction`, {
         type
       })
+      mutate()
     } catch (err) {
       console.error(err)
     }

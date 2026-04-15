@@ -1,9 +1,9 @@
 import { prisma } from "@/prisma/lib/prisma"
 import { unstable_cache } from "next/cache"
 
- export const getUserPosts = unstable_cache(
+export const getUserPosts = unstable_cache(
   async (username, viewerId, page) => {
-    const user  = await prisma.user.findUnique({
+    const user = await prisma.user.findUnique({
       where: { username },
       select: { id: true }
     })
@@ -34,7 +34,7 @@ import { unstable_cache } from "next/cache"
     })
 
     const totalanonymousPosts = await prisma.post.count({
-      where: { userId: user.id , userHide: true }
+      where: { userId: user.id, userHide: true }
     })
 
     const formatted = posts.map(post => {
@@ -56,6 +56,8 @@ import { unstable_cache } from "next/cache"
       totalanonymousPosts
     }
   },
-  ["user-posts"], 
+  (username, viewerId, page) => [
+    `user-posts-${username}-${viewerId}-${page}`
+  ],
   { revalidate: 60 }
 )

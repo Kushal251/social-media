@@ -16,11 +16,11 @@ export async function GET(req) {
   const posts = await prisma.post.findMany({
     take,
     skip: page * take,
-    where: {
-      createdAt: {
-        gte: tenDaysAgo
-      }
-    },
+    // where: {
+    //   createdAt: {
+    //     gte: tenDaysAgo
+    //   }
+    // },
     orderBy: [
       { createdAt: "desc" },
       { likes: "desc" },
@@ -40,6 +40,7 @@ export async function GET(req) {
       showCollege: true,
       showBranch: true,
       showYear: true,
+      repostCount: true,
       user: {
         select: {
           name: true,
@@ -56,7 +57,14 @@ export async function GET(req) {
       },
       reactions: userId
         ? { where: { userId }, select: { type: true } }
-        : false
+        : false,
+
+      reposts: userId
+        ? {
+          where: { userId },
+          select: { id: true }
+        }
+        : false,
     },
 
 
@@ -94,11 +102,13 @@ export async function GET(req) {
       userId: undefined,
       userReaction: userId ? post.reactions[0]?.type || null : null,
       reactions: undefined,
-      isOwner
+       reposts: undefined,
+      isOwner,
+      isReposted: userId ? post.reposts.length > 0 : false,
     }
   })
 
-  
+
 
   return NextResponse.json({
     posts: formatted,

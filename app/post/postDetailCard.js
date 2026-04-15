@@ -7,7 +7,9 @@ import {
   MoreHorizontal,
   MessageSquare,
   Flag,
-  Forward
+  Forward,
+  ArrowBigUpDash,
+  ArrowBigDownDash
 } from "lucide-react"
 import { GlassCard } from "@/components/landingPage/GlassCard"
 import { ReputationBadge } from "../../components/ReputationBadge"
@@ -297,8 +299,8 @@ export default function PostDetailCard({ post }) {
                     }`}
                 >
 
-                  <ThumbsUp
-                    className={`w-5 h-5 ${liked
+                  <ArrowBigUpDash
+                    className={`w-7 h-7 ${liked
                       ? "fill-purple-500"
                       : ""
                       }`}
@@ -315,8 +317,8 @@ export default function PostDetailCard({ post }) {
                     : "text-zinc-500 hover:text-purple-500"
                     }`}
                 >
-                  <ThumbsDown
-                    className={`w-5 h-5 ${disliked
+                  <ArrowBigDownDash
+                    className={`w-7 h-7 ${disliked
                       ? "fill-purple-500"
                       : ""
                       }`}

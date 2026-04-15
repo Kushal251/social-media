@@ -16,12 +16,12 @@ export async function GET(req, context) {
                 bio: true,
                 image: true,
                 username: true,
-                _count: {
-                    select: {
-                        followers: true,
-                        following: true,
-                    },
-                },
+                // _count: {
+                //     select: {
+                //         followers: true,
+                //         following: true,
+                //     },
+                // },
             },
         })
         if (!user) {
@@ -30,18 +30,18 @@ export async function GET(req, context) {
         let isFollowing = false
 
         // agar logged-in hai + apni profile nahi dekh raha
-        if (currentUserId && currentUserId !== user.id) {
-            const follow = await prisma.follow.findUnique({
-                where: {
-                    followerId_followingId: {
-                        followerId: currentUserId,
-                        followingId: user.id,
-                    },
-                },
-            })
+        // if (currentUserId && currentUserId !== user.id) {
+        //     const follow = await prisma.follow.findUnique({
+        //         where: {
+        //             followerId_followingId: {
+        //                 followerId: currentUserId,
+        //                 followingId: user.id,
+        //             },
+        //         },
+        //     })
 
-            isFollowing = !!follow
-        }
+        //     isFollowing = !!follow
+        // }
 
         return NextResponse.json({
             id: user.id,
@@ -49,9 +49,9 @@ export async function GET(req, context) {
             bio: user.bio,
             image: user.image,
             username: user.username,
-            followers: user._count.followers,
-            following: user._count.following,
-            isFollowing,
+            // followers: user._count.followers,
+            // following: user._count.following,
+            // isFollowing,
         })
     } catch (error) {
         console.error(error)
