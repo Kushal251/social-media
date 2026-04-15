@@ -96,7 +96,8 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
   const handleShare = async () => {
     try {
       setSharing(true)
-
+    
+      
       if (!shareRef.current) return
       const dataUrl = await toPng(shareRef.current, {
         pixelRatio: 5
@@ -423,9 +424,12 @@ export const PostCard = ({ post, handleReaction, setPosts, isFollowing }) => {
 
       </GlassCard>
       {/* Share Card (hidden) */}
+     
+      
       <div className="fixed -left-[9999px] top-0">
-        <SharePosts ref={shareRef} post={post} />
+          <SharePosts shareRef={shareRef} post={post} />
       </div>
+    
       {/* Report Modal */}
       <ReportModal
         isOpen={reportOpen}
